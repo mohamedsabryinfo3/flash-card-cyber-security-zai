@@ -120,11 +120,21 @@
   .sort-btn.active{background:rgba(167,139,250,.14);border-color:var(--purple);color:var(--purple);font-weight:700}
 
   /* ===== السحب والإفلات (الترتيب الحر) ===== */
-  body.manual-mode .card{touch-action:none;cursor:grab}
+  body.manual-mode .card{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
   body.manual-mode .grid{outline:2px dashed rgba(167,139,250,.35);outline-offset:8px;border-radius:14px}
-  .card.dragging{opacity:.4;outline:2px dashed var(--purple) !important;outline-offset:2px;border-radius:12px}
-  .card.drag-over{outline:2px solid var(--green) !important;outline-offset:2px;border-radius:12px}
-  body.manual-mode .card.dragging{cursor:grabbing}
+  /* البطاقة المسحوبة تتبع المؤشر */
+  .drag-ghost{
+    position:fixed;z-index:999;pointer-events:none;opacity:.94;margin:0;
+    box-shadow:0 22px 48px rgba(0,0,0,.55), 0 0 0 2px var(--purple);
+    transform:rotate(2.5deg) scale(1.04);
+    animation:ghostIn .14s ease-out;
+  }
+  @keyframes ghostIn{from{transform:rotate(0) scale(1)}to{transform:rotate(2.5deg) scale(1.04)}}
+  /* مكان البطاقة الأصلية أثناء السحب */
+  .card.dragging{opacity:.15;outline:2px dashed var(--purple);outline-offset:2px;border-radius:12px}
+  body.drag-active{user-select:none;-webkit-user-select:none}
+  body.drag-active *{cursor:grabbing !important}
+  .btn:disabled{opacity:.55;cursor:wait}
 
   /* ===== شبكة البطاقات (بطاقات أصغر = كلمات أكثر) ===== */
   .grid{
@@ -335,7 +345,7 @@
       <input type="text" id="catInput" dir="rtl" maxlength="30" list="catList" autocomplete="off" data-i18n-ph="phCat">
       <datalist id="catList"></datalist>
       <div class="modal-actions">
-        <button type="submit" class="btn primary" data-i18n="save"></button>
+        <button type="submit" id="saveBtn" class="btn primary" data-i18n="save"></button>
         <button type="button" class="btn" id="cancelBtn" data-i18n="cancel"></button>
       </div>
     </form>
@@ -437,7 +447,7 @@ const I18N = {
     empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
     modalTitle: "➕ إضافة كلمة جديدة",
     modalSub: "ستُضاف فورًا إلى البطاقات وتُحفظ تلقائيًا في متصفحك.",
-    fEn: "الكلمة بالإنجليزية *", fAr: "الترجمة العربية *", fCat: "التصنيف (اختياري)",
+    fEn: "الكلمة بالإنجليزية", fAr: "الترجمة العربية (تُترجم تلقائيًا لو تركتها فارغة)", fCat: "التصنيف (اختياري — يُحدد تلقائيًا)",
     phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
     save: "💾 حفظ الكلمة", cancel: "إلغاء",
     addedTpl: "✅ أُضيفت: {en} = {ar}",
@@ -463,6 +473,9 @@ const I18N = {
     orderSaved: "✅ تم حفظ ترتيبك",
     autoSwap: "🔄 اكتشاف تلقائي للغة الكلمة",
     autoCatTpl: "🏷️ تصنيف تلقائي: {cat}",
+    translating: "⏳ جارٍ الترجمة التلقائية...",
+    transOkTpl: "🌐 ترجمة تلقائية: {t}",
+    transFailTpl: "⚠️ تعذّرت الترجمة التلقائية لـ {w} — اكتب الكلمة والترجمة يدويًا (تأكد من الاتصال بالإنترنت)",
     tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
     tips: [
@@ -474,7 +487,7 @@ const I18N = {
       "⚠️ لو لم يصدر الصوت عند المرور بالماوس، اضغط في أي مكان بالصفحة مرة واحدة لتفعيل الصوت (سياسة المتصفحات).",
       "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة دون أي تخريب.",
       "🎲 اضغط زر (ترتيبي) ✋ ثم اسحب أي بطاقة إلى مكانها الجديد لترتيبها بمزاجك — ترتيبك يُحفظ تلقائيًا. وهناك أيضًا: عشوائي / أبجدي / حسب الإضافة.",
-      "🧠 عند إضافة كلمة: يكتشف الموقع تلقائيًا إن كانت عربية أو إنجليزية حتى لو كتبتها في الخانة المعاكسة، ويخمّن التصنيف تلقائيًا لو تركته فارغًا."
+      "🧠 عند إضافة كلمة: اكتب الإنجليزية فقط والعربية تُترجم تلقائيًا (والعكس)، ويكتشف الموقع اللغة تلقائيًا حتى لو كتبتها في الخانة المعاكسة، ويحدد التصنيف تلقائيًا لو تركته فارغًا (الترجمة تحتاج إنترنت)."
     ]
   },
   en: {
@@ -495,7 +508,7 @@ const I18N = {
     empty: "😕 No matching results — try another word or add a new one.",
     modalTitle: "➕ Add New Word",
     modalSub: "It will be added instantly and saved automatically in your browser.",
-    fEn: "English word *", fAr: "Arabic translation *", fCat: "Category (optional)",
+    fEn: "English word", fAr: "Arabic translation (auto-translated if left empty)", fCat: "Category (optional — auto-detected)",
     phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
     save: "💾 Save Word", cancel: "Cancel",
     addedTpl: "✅ Added: {en} = {ar}",
@@ -521,6 +534,9 @@ const I18N = {
     orderSaved: "✅ Your order has been saved",
     autoSwap: "🔄 Word language auto-detected",
     autoCatTpl: "🏷️ Auto category: {cat}",
+    translating: "⏳ Auto-translating...",
+    transOkTpl: "🌐 Auto-translated: {t}",
+    transFailTpl: "⚠️ Auto-translation failed for {w} — please enter the word and translation manually (check your internet connection)",
     tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
     footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
     tips: [
@@ -532,7 +548,7 @@ const I18N = {
       "⚠️ If no sound plays on hover, click anywhere on the page once to unlock audio (browser policy).",
       "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list.",
       "🎲 Press (My order) ✋ then drag any card to its new place to arrange them your way — your order is saved automatically. Also available: Shuffle / A–Z / By added.",
-      "🧠 When adding a word: the site auto-detects Arabic or English even if you typed it in the opposite field, and guesses the category automatically if you leave it empty."
+      "🧠 When adding a word: the site auto-detects Arabic or English even if you typed it in the opposite field, translates the missing side automatically (needs internet), and guesses the category if you leave it empty."
     ]
   }
 };
@@ -746,30 +762,88 @@ function renderChips() {
 const isArabicText = s => /[\u0600-\u06FF]/.test(s || "");
 const hasLatinText = s => /[A-Za-z]/.test(s || "");
 
-// تخمين التصنيف تلقائيًا من الكلمة نفسها لو لم يختر المستخدم تصنيفًا
+/* الترجمة التلقائية (مجانية بدون مفاتيح API — تحتاج إنترنت):
+   1) Google Translate (نقطة النهاية المجانية gtx)
+   2) MyMemory كبديل احتياطي
+   لو فشلا معًا تُطلب الترجمة يدويًا. */
+function fetchT(url, ms) {
+  const ctl = new AbortController();
+  const id = setTimeout(() => ctl.abort(), ms || 7000);
+  return fetch(url, { signal: ctl.signal }).finally(() => clearTimeout(id));
+}
+
+async function translateWord(text, from, to) {
+  const q = encodeURIComponent(text);
+  try {
+    const res = await fetchT("https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + from + "&tl=" + to + "&dt=t&q=" + q);
+    if (res.ok) {
+      const data = await res.json();
+      const tr = Array.isArray(data) && Array.isArray(data[0])
+        ? data[0].map(x => x && x[0]).filter(Boolean).join("").trim()
+        : "";
+      if (tr && tr.toLowerCase() !== text.toLowerCase()) return tr;
+    }
+  } catch (e) { /* المحاولة التالية */ }
+  try {
+    const res = await fetchT("https://api.mymemory.translated.net/get?q=" + q + "&langpair=" + from + "|" + to);
+    if (res.ok) {
+      const data = await res.json();
+      const tr = data && data.responseData && typeof data.responseData.translatedText === "string"
+        ? data.responseData.translatedText.trim() : "";
+      if (tr && !/MYMEMORY WARNING|QUOTA/i.test(tr)) return tr;
+    }
+  } catch (e) { /* فشل البديل أيضًا */ }
+  return null;
+}
+
+// تخمين التصنيف تلقائيًا من الكلمة (إنجليزي أو عربي) لو لم يختر المستخدم تصنيفًا
 const CAT_RULES = [
-  ["برمجيات خبيثة", ["malware","virus","worm","trojan","ransom","spyware","adware","keylog","rootkit","botnet","backdoor","bot net"]],
-  ["هجمات", ["phishing","phish","spear","ddos","dos attack","denial of service","sql injection","xss","cross-site","zero-day","zero day","social engineering","brute force","spoof","mitm","man-in-the-middle","hijack","attack"]],
-  ["تشفير ومصادقة", ["encrypt","decrypt","cipher","hash","password","auth","2fa","mfa","otp","one-time","vpn","proxy","tls","ssl","https","biometric","token","certificate","passkey"]],
-  ["اختراق وأدوات", ["hack","exploit","pentest","penetration","vulnerability","scanner","nmap","metasploit","kali","burp","osint","forensic","intrusion","ids","ips","firewall","antivirus","siem","patch","sniffer"]]
+  ["برمجيات خبيثة", ["malware","virus","worm","trojan","ransom","spyware","adware","keylog","rootkit","botnet","backdoor","bot net","logic bomb","fileless"]],
+  ["هجمات", ["phishing","phish","spear","ddos","dos attack","denial of service","sql injection","xss","cross-site","zero-day","zero day","social engineering","brute force","spoof","mitm","man-in-the-middle","hijack","attack","injection","scam","fraud","smishing","vishing","watering hole","credential stuffing"]],
+  ["تشفير ومصادقة", ["encrypt","decrypt","cipher","hash","password","passcode","auth","2fa","mfa","otp","one-time","vpn","proxy","tls","ssl","https","biometric","token","certificate","passkey","salt","key exchange","pki","ssh"]],
+  ["اختراق وأدوات", ["hack","exploit","pentest","penetration","vulnerability","scanner","scan","nmap","metasploit","kali","burp","osint","forensic","intrusion","ids","ips","firewall","antivirus","siem","patch","sniffer","wireshark","recon","cve","payload","reverse shell","privilege escalation","sandbox","honeypot","dark web","breach","leak","malicious"]],
+  ["عام", ["cyber","security","network","wifi","wireless","router","dns","server","cloud","data","privacy","browser","email","iot","device","account","update","backup","safe","policy","threat","risk","learn","course","word","term"]]
 ];
-function guessCategory(en) {
+const CAT_RULES_AR = [
+  ["برمجيات خبيثة", ["فيروس","فدية","تجسس","دودة","تروجان","طروادة","خبيث"]],
+  ["هجمات", ["هجوم","تصيد","تصيّد","احتيال","نصب","حجب الخدمة","حقن","غاشمة","انتحال"]],
+  ["تشفير ومصادقة", ["تشفير","فك التشفير","مرور","مصادقة","بصمة","شبكة افتراضية","خاصة"]],
+  ["اختراق وأدوات", ["اختراق","هاكر","ثغرة","استغلال","فحص","جدار حماية","مكافحة الفيروسات","تسلل"]],
+  ["عام", ["سيبراني","أمن","شبكة","واي فاي","موجه","خادم","سحابة","بيانات","خصوصية","بريد","جهاز","حساب","تحديث","نسخة احتياطية","تهديد","خطر"]]
+];
+function guessCategory(en, ar) {
   const s = (en || "").toLowerCase();
   for (const [cat, kws] of CAT_RULES) if (kws.some(k => s.includes(k))) return cat;
+  const sa = ar || "";
+  for (const [cat, kws] of CAT_RULES_AR) if (kws.some(k => sa.includes(k))) return cat;
   return "عام";
 }
 
-function addWord(en, ar, cat) {
+async function addWord(en, ar, cat) {
   en = norm(en); ar = norm(ar); cat = norm(cat);
   let swapped = false;
-  if (isArabicText(en) && !isArabicText(ar) && ar) { const tmp = en; en = ar; ar = tmp; swapped = true; }
-  else if (isArabicText(en) && !ar) { ar = en; en = ""; swapped = true; }
-  else if (!en && hasLatinText(ar)) { en = ar; ar = ""; swapped = true; }
+  if (isArabicText(en) && hasLatinText(ar)) { const tmp = en; en = ar; ar = tmp; swapped = true; }
+  else if (isArabicText(en) && !ar) { ar = en; en = ""; }
+  else if (!en && hasLatinText(ar)) { en = ar; ar = ""; }
+  if (!en && !ar) { toast(t("required"), true); return false; }
+  if (en && words.some(w => key(w.en) === key(en))) { toast(tpl("dupTpl", { en }), true); return false; }
+  // الترجمة التلقائية للجانب الناقص
+  let autoTranslated = false;
+  if (en && !ar) {
+    toast(t("translating"));
+    ar = await translateWord(en, "en", "ar") || "";
+    autoTranslated = !!ar;
+    if (!ar) { toast(tpl("transFailTpl", { w: en }), true); return false; }
+  } else if (!en && ar) {
+    toast(t("translating"));
+    en = await translateWord(ar, "ar", "en") || "";
+    autoTranslated = !!en;
+    if (!en) { toast(tpl("transFailTpl", { w: ar }), true); return false; }
+  }
   if (isArabicText(en) && isArabicText(ar)) { toast(t("required"), true); return false; }
-  if (!en || !ar) { toast(t("required"), true); return false; }
   if (words.some(w => key(w.en) === key(en))) { toast(tpl("dupTpl", { en }), true); return false; }
   let autoCat = false;
-  if (!cat) { cat = guessCategory(en); autoCat = true; }
+  if (!cat) { cat = guessCategory(en, ar); autoCat = true; }
   store.custom.push({ en, ar, cat });
   // إن كانت محذوفة من الافتراضي فأعِدها
   store.hidden = store.hidden.filter(h => h !== key(en));
@@ -778,6 +852,7 @@ function addWord(en, ar, cat) {
   render();
   let msg = tpl("addedTpl", { en, ar });
   if (swapped) msg = t("autoSwap") + " — " + msg;
+  if (autoTranslated) msg += " — " + tpl("transOkTpl", { t: ar || en });
   if (autoCat) msg += " — " + tpl("autoCatTpl", { cat });
   toast(msg);
   return true;
@@ -806,14 +881,19 @@ document.getElementById("closeModal").addEventListener("click", closeModal);
 document.getElementById("cancelBtn").addEventListener("click", closeModal);
 overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
 
-document.getElementById("addForm").addEventListener("submit", e => {
+document.getElementById("addForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const ok = addWord(
-    document.getElementById("enInput").value,
-    document.getElementById("arInput").value,
-    document.getElementById("catInput").value
-  );
-  if (ok) { e.target.reset(); closeModal(); }
+  const btn = document.getElementById("saveBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    const ok = await addWord(
+      document.getElementById("enInput").value,
+      document.getElementById("arInput").value,
+      document.getElementById("catInput").value
+    );
+    if (ok) { e.target.reset(); closeModal(); }
+  } finally { btn.disabled = false; }
 });
 
 /* ================= نافذة التعليمات (أيقونة اللمبة) ================= */
@@ -948,32 +1028,94 @@ document.querySelectorAll(".sort-btn").forEach(b => {
   });
 });
 
-/* ================= السحب والإفلات (الترتيب الحر) ================= */
+/* ================= السحب والإفلات (الترتيب الحر الحقيقي) =================
+   الكرت المسحوب يتبع المؤشر (ghost) والبطاقات تتزحزح لحظيًا لتفتح مكانه،
+   وعند الإفلات يُحفظ الترتيب الجديد من ترتيب الـ DOM مباشرة. */
 let justDragged = false;
-let drag = null; // {el, k, startX, startY, moved, targetKey}
+let drag = null; // {el, ghost, offX, offY, startX, startY, moved}
 
-function commitOrder(draggedKey, targetKey) {
-  const list = applyOrder(words.slice());
-  const from = list.findIndex(w => key(w.en) === draggedKey);
-  if (from === -1) return;
-  const moved = list.splice(from, 1)[0];
-  const to = list.findIndex(w => key(w.en) === targetKey);
-  if (to === -1) return;
-  list.splice(to, 0, moved);
-  store.order = list.map(w => key(w.en));
+function sameRow(py, r) {
+  return Math.abs(py - (r.top + r.height / 2)) < r.height / 2;
+}
+
+function startGhost(e) {
+  const r = drag.el.getBoundingClientRect();
+  const g = drag.el.cloneNode(true);
+  g.classList.remove("dragging");
+  g.classList.add("drag-ghost");
+  g.style.width = r.width + "px";
+  g.style.height = r.height + "px";
+  drag.offX = e.clientX - r.left;
+  drag.offY = e.clientY - r.top;
+  g.style.left = (e.clientX - drag.offX) + "px";
+  g.style.top = (e.clientY - drag.offY) + "px";
+  document.body.append(g);
+  drag.ghost = g;
+  drag.el.classList.add("dragging");
+  document.body.classList.add("drag-active");
+}
+
+function liveReorder(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const target = el && el.closest ? el.closest(".card") : null;
+  if (!target || target === drag.el || target.parentElement !== grid) return;
+  const r = target.getBoundingClientRect();
+  const rtl = document.documentElement.dir === "rtl";
+  let before;
+  if (sameRow(e.clientY, r)) {
+    before = rtl ? e.clientX > r.left + r.width / 2 : e.clientX < r.left + r.width / 2;
+  } else {
+    before = e.clientY < r.top + r.height / 2;
+  }
+  grid.insertBefore(drag.el, before ? target : target.nextSibling);
+}
+
+function endDragVisual(d) {
+  if (d.ghost) d.ghost.remove();
+  d.el.classList.remove("dragging");
+  document.body.classList.remove("drag-active");
+}
+
+// حفظ الترتيب الجديد من ترتيب الـ DOM الحالي (يدعم الفلترة النشطة)
+function commitFromDOM() {
+  const domKeys = [...grid.children]
+    .filter(el => el.classList.contains("card"))
+    .map(c => c.dataset.k);
+  if (!domKeys.length) return;
+  const full = applyOrder(words.slice()).map(w => key(w.en));
+  const domSet = new Set(domKeys);
+  let di = 0;
+  const merged = full.map(k => domSet.has(k) ? domKeys[di++] : k);
+  const changed = merged.some((k, i) => k !== full[i]);
+  store.order = merged;
   store.orderMode = "manual";
   saveStore();
-  words = buildWords();
-  render();
-  toast(t("orderSaved"));
+  if (changed) {
+    words = buildWords();
+    render();
+    toast(t("orderSaved"));
+  }
+}
+
+function releaseDragPointer(d) {
+  try { if (d && d.el && d.el.hasPointerCapture && d.el.hasPointerCapture(d.pointerId)) d.el.releasePointerCapture(d.pointerId); } catch (err) { /* غير مدعوم */ }
 }
 
 grid.addEventListener("pointerdown", e => {
   if ((store.orderMode || "added") !== "manual") return;
   if (e.target.closest("button")) return;
   const card = e.target.closest(".card");
-  if (!card) return;
-  drag = { el: card, k: card.dataset.k, startX: e.clientX, startY: e.clientY, moved: false, targetKey: null };
+  if (!card || card.parentElement !== grid) return;
+  e.preventDefault(); // منع تحديد النص والسحب الأصلي للمتصفح
+  // استرجاع أي سحب عالق من جلسة سابقة
+  if (drag) { releaseDragPointer(drag); endDragVisual(drag); drag = null; }
+  drag = { el: card, ghost: null, offX: 0, offY: 0, startX: e.clientX, startY: e.clientY, moved: false, pointerId: e.pointerId };
+  // اللمس له التقاط ضمني تلقائي؛ الماوس يرسل الأحداث أينما ذهب المؤشر دون التقاط صريح
+});
+
+// منع السحب الأصلي للمتصفح أثناء وضع الترتيب
+document.addEventListener("dragstart", e => {
+  if (drag || (store.orderMode || "added") === "manual") e.preventDefault();
 });
 
 document.addEventListener("pointermove", e => {
@@ -981,33 +1123,42 @@ document.addEventListener("pointermove", e => {
   if (!drag.moved) {
     if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
     drag.moved = true;
-    drag.el.classList.add("dragging");
+    startGhost(e);
   }
   if (e.cancelable) e.preventDefault();
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  const card = el && el.closest ? el.closest(".card") : null;
-  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
-  if (card && card !== drag.el) { card.classList.add("drag-over"); drag.targetKey = card.dataset.k; }
-  else drag.targetKey = null;
+  drag.ghost.style.left = (e.clientX - drag.offX) + "px";
+  drag.ghost.style.top = (e.clientY - drag.offY) + "px";
+  liveReorder(e);
 }, { passive: false });
 
 document.addEventListener("pointerup", () => {
   if (!drag) return;
   const d = drag; drag = null;
-  d.el.classList.remove("dragging");
-  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
+  releaseDragPointer(d);
+  endDragVisual(d);
   if (d.moved) {
     justDragged = true;
-    setTimeout(() => { justDragged = false; }, 80);
-    if (d.targetKey) commitOrder(d.k, d.targetKey);
+    setTimeout(() => { justDragged = false; }, 150);
+    commitFromDOM();
   }
 });
 
 document.addEventListener("pointercancel", () => {
   if (!drag) return;
-  drag.el.classList.remove("dragging");
-  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
-  drag = null;
+  const d = drag; drag = null;
+  releaseDragPointer(d);
+  endDragVisual(d);
+});
+
+// لو خرج المؤشر من النافذة أثناء السحب: إنهاء آمن وتثبيت الترتيب الحالي
+document.documentElement.addEventListener("mouseleave", () => {
+  if (!drag || !drag.moved) return;
+  const d = drag; drag = null;
+  releaseDragPointer(d);
+  endDragVisual(d);
+  justDragged = true;
+  setTimeout(() => { justDragged = false; }, 150);
+  commitFromDOM();
 });
 
 /* ================= الشبكة المتحركة خلف الجزء العلوي ================= */
