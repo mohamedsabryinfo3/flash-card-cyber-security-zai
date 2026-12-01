@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: مرّر لتسمع اللفظ الإنجليزي، واضغط لترى الترجمة العربية">
+<title>CYBERSECURITY VOCABULARY 🛡️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b16; --panel:#0d1428; --panel2:#131c38; --border:#243158;
+    --cyan:#22d3ee; --purple:#a78bfa; --green:#34d399; --red:#f87171;
+    --text:#e8eefc; --muted:#94a6ca; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100vh;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.13), transparent 60%),
+      radial-gradient(700px 420px at 0% 110%, rgba(167,139,250,.11), transparent 60%);
+  }
+  /* خلفية شبكية بأسلوب السيبران */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(34,211,238,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.05) 1px, transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 18%, #000 25%, transparent 72%);
+    mask-image:radial-gradient(ellipse at 50% 18%, #000 25%, transparent 72%);
+  }
+  .container{max-width:1280px;margin:0 auto;padding:22px 18px 64px}
+
+  /* ===== الهيدر ===== */
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo-wrap{width:58px;height:58px;flex:0 0 58px;animation:pulse 3.2s ease-in-out infinite}
+  .logo-svg{width:100%;height:100%}
+  @keyframes pulse{
+    0%,100%{filter:drop-shadow(0 0 5px rgba(34,211,238,.3))}
+    50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.75))}
+  }
+  .title-box{flex:1 1 260px;min-width:0}
+  .site-title{
+    direction:ltr;text-align:start;font-size:clamp(1.15rem,3.6vw,1.95rem);
+    font-weight:800;letter-spacing:1.5px;color:#eaf6ff;
+    text-shadow:0 0 12px rgba(34,211,238,.5), 0 0 34px rgba(34,211,238,.22);
+  }
+  .site-title span{color:var(--cyan);text-shadow:0 0 16px rgba(34,211,238,.95)}
+  .title-box p{color:var(--muted);font-size:clamp(.74rem,2.4vw,.88rem);margin-top:6px;line-height:1.8}
+  .stats{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .stat{
+    background:var(--panel);border:1px solid var(--border);border-radius:999px;
+    padding:7px 14px;font-size:.76rem;color:var(--muted);
+  }
+  .stat b{color:var(--cyan);font-size:.9rem}
+  .lang-btn{padding:7px 14px;border-radius:999px;font-size:.78rem;font-family:inherit}
+
+  /* ===== شريط التحكم ===== */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 12px}
+  .search{flex:1 1 230px;position:relative}
+  .search input{
+    width:100%;padding:11px 13px;padding-inline-end:42px;border-radius:12px;font-size:.9rem;
+    font-family:inherit;background:var(--panel);border:1px solid var(--border);color:var(--text);
+    outline:none;transition:border-color .2s;
+  }
+  .search input:focus{border-color:var(--cyan)}
+  .search .icon{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .btn{
+    padding:11px 14px;border-radius:12px;border:1px solid var(--border);cursor:pointer;
+    background:var(--panel);color:var(--text);font-size:.84rem;font-family:inherit;
+    transition:transform .15s, border-color .2s, background .2s; white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  .btn.primary{
+    background:linear-gradient(135deg,#0e7490,#2563eb);border-color:#1d4ed8;font-weight:700;
+  }
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.danger-active{border-color:var(--red);color:var(--red)}
+
+  /* ===== التصنيفات ===== */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .chip{
+    padding:6px 13px;border-radius:999px;font-size:.76rem;cursor:pointer;
+    background:var(--panel);border:1px solid var(--border);color:var(--muted);
+    transition:all .2s;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--cyan);color:var(--text)}
+  .chip.active{background:rgba(34,211,238,.15);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+
+  /* ===== شبكة البطاقات (بطاقات أصغر = كلمات أكثر) ===== */
+  .grid{
+    display:grid;gap:12px;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));
+  }
+  .card{position:relative;perspective:1100px;aspect-ratio:4/3;min-height:102px;cursor:pointer;outline:none}
+  .card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:12px}
+  .card-inner{
+    position:absolute;inset:0;transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.35,.15,.2,1);
+  }
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;border-radius:12px;border:1px solid var(--border);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    padding:12px 8px;text-align:center;transition:border-color .25s, box-shadow .25s;
+  }
+  .face.front{background:linear-gradient(150deg,var(--panel2),var(--panel))}
+  .face.back{
+    background:linear-gradient(150deg,#0b2b31,#11203e);border-color:#1f5c68;
+    transform:rotateY(180deg);
+  }
+  .card:hover .face{border-color:rgba(34,211,238,.55)}
+  .card:hover .face.front{box-shadow:0 8px 22px rgba(34,211,238,.15)}
+  .badge{
+    position:absolute;top:7px;inset-inline-start:7px;max-width:75%;
+    font-size:.56rem;color:var(--cyan);background:rgba(34,211,238,.09);
+    border:1px solid rgba(34,211,238,.28);border-radius:999px;padding:2px 7px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .face.back .badge{color:var(--green);background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.3)}
+  .word{font-size:clamp(.78rem,1.6vw,.92rem);font-weight:700;line-height:1.45}
+  .word.en{direction:ltr;letter-spacing:.2px}
+  .word.ar{font-size:clamp(.84rem,1.8vw,1.02rem);color:#c8f6ff}
+  .hint{font-size:.56rem;color:var(--muted)}
+  .speak-btn,.del-btn{
+    position:absolute;z-index:3;border:none;cursor:pointer;border-radius:8px;
+    width:25px;height:25px;display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;transition:transform .15s, background .2s;
+  }
+  .speak-btn{top:6px;inset-inline-end:6px;background:rgba(13,20,40,.85);border:1px solid var(--border)}
+  .speak-btn:hover{background:rgba(34,211,238,.25);transform:scale(1.12)}
+  .del-btn{
+    bottom:6px;inset-inline-end:6px;background:rgba(60,15,20,.9);
+    border:1px solid #7f2e35;color:var(--red);font-weight:700;display:none;
+  }
+  .del-btn:hover{background:rgba(127,46,53,.55);transform:scale(1.12)}
+  body.edit-mode .del-btn{display:flex}
+
+  .empty{
+    text-align:center;color:var(--muted);padding:60px 10px;font-size:1rem;
+    border:1px dashed var(--border);border-radius:var(--radius);
+  }
+  .hidden{display:none !important}
+
+  /* ===== النوافذ المنبثقة ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(4,8,20,.72);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;
+  }
+  .modal{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    width:100%;max-width:460px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+    max-height:88vh;overflow-y:auto;
+  }
+  .modal h2{font-size:1.1rem;margin-bottom:4px}
+  .modal .sub{color:var(--muted);font-size:.78rem;margin-bottom:16px}
+  .modal label{display:block;font-size:.82rem;margin:12px 0 6px;color:var(--muted)}
+  .modal input{
+    width:100%;padding:10px 12px;border-radius:10px;font-size:.92rem;font-family:inherit;
+    background:var(--bg);border:1px solid var(--border);color:var(--text);outline:none;
+    transition:border-color .2s;
+  }
+  .modal input:focus{border-color:var(--cyan)}
+  .modal input[dir="ltr"]{text-align:left}
+  .modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .modal-actions .btn{flex:1}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .close-x{
+    background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;
+    line-height:1;padding:2px 6px;
+  }
+  .close-x:hover{color:var(--red)}
+
+  /* ===== قائمة التعليمات ===== */
+  .tips-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .tips-list li{
+    background:rgba(19,28,56,.65);border:1px solid var(--border);border-radius:10px;
+    padding:10px 13px;font-size:.82rem;line-height:1.9;color:#ccd8f2;
+  }
+
+  /* ===== أيقونة اللمبة العائمة ===== */
+  .tips-btn{
+    position:fixed;bottom:20px;inset-inline-start:20px;z-index:40;
+    width:54px;height:54px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(34,211,238,.5);
+    background:linear-gradient(140deg,#0e2a3d,#141d3f);
+    color:#ffd54d;font-size:1.45rem;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 18px rgba(34,211,238,.3);
+    animation:pulse 3.2s ease-in-out infinite;transition:transform .15s;
+  }
+  .tips-btn:hover{transform:scale(1.1)}
+
+  /* ===== توست ===== */
+  #toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0b2233;border:1px solid var(--cyan);color:var(--text);
+    padding:12px 22px;border-radius:12px;font-size:.88rem;z-index:99;opacity:0;
+    pointer-events:none;transition:opacity .3s, transform .3s;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.error{border-color:var(--red);background:#2b1015}
+
+  footer{margin-top:36px;color:var(--muted);font-size:.72rem;text-align:center;line-height:1.9}
+
+  @media (max-width:640px){
+    .stats{margin-inline-start:0;width:100%}
+    .controls{gap:8px}
+    .btn{flex:1 1 auto;justify-content:center;padding:10px 12px;font-size:.78rem}
+    .grid{gap:10px}
+    .tips-btn{width:48px;height:48px;font-size:1.25rem;bottom:16px;inset-inline-start:16px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-wrap" aria-hidden="true">
+      <svg class="logo-svg" viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#22d3ee"/>
+            <stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4 L54 12 V30 C54 45 44 55 32 60 C20 55 10 45 10 30 V12 Z"
+              fill="rgba(34,211,238,.06)" stroke="url(#lg)" stroke-width="3"/>
+        <path d="M32 17 V27 M32 27 H23 M32 27 H41 M32 27 V41"
+              stroke="#22d3ee" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="17" r="3" fill="#22d3ee"/>
+        <circle cx="23" cy="27" r="3" fill="#7c3aed"/>
+        <circle cx="41" cy="27" r="3" fill="#7c3aed"/>
+        <circle cx="32" cy="41" r="3" fill="#34d399"/>
+      </svg>
+    </div>
+    <div class="title-box">
+      <h1 class="site-title">CYBER<span>SECURITY</span> VOCABULARY</h1>
+      <p data-i18n="subtitle"></p>
+    </div>
+    <div class="stats">
+      <button class="btn lang-btn" id="langBtn" data-i18n-title="langTitle">
+        <span aria-hidden="true">🌐</span> <span data-i18n="langBtn"></span>
+      </button>
+      <div class="stat">📚 <span data-i18n="statsWords"></span>: <b id="statTotal">0</b></div>
+      <div class="stat">🗂️ <span data-i18n="statsCats"></span>: <b id="statCats">0</b></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <input type="search" id="searchInput" data-i18n-ph="searchPh" aria-label="Search / بحث">
+      <span class="icon">🔍</span>
+    </div>
+    <button class="btn primary" id="addBtn" data-i18n="add" data-i18n-title="addTitle"></button>
+    <button class="btn" id="exportBtn" data-i18n="export" data-i18n-title="exportTitle"></button>
+    <button class="btn" id="importBtn" data-i18n="import" data-i18n-title="importTitle"></button>
+    <button class="btn" id="editBtn" data-i18n="del" data-i18n-title="delTitleBtn"></button>
+    <button class="btn" id="resetBtn" data-i18n="reset" data-i18n-title="resetTitle"></button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty hidden" id="empty"></div>
+
+  <footer><span data-i18n="footerLine"></span></footer>
+</div>
+
+<!-- نافذة إضافة كلمة -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle" data-i18n="modalTitle"></h2>
+        <p class="sub" data-i18n="modalSub"></p>
+      </div>
+      <button type="button" class="close-x" id="closeModal" aria-label="✕">✕</button>
+    </div>
+    <form id="addForm" novalidate>
+      <label for="enInput" data-i18n="fEn"></label>
+      <input type="text" id="enInput" dir="ltr" maxlength="60" autocomplete="off" required data-i18n-ph="phEn">
+      <label for="arInput" data-i18n="fAr"></label>
+      <input type="text" id="arInput" dir="rtl" maxlength="80" autocomplete="off" required data-i18n-ph="phAr">
+      <label for="catInput" data-i18n="fCat"></label>
+      <input type="text" id="catInput" dir="rtl" maxlength="30" list="catList" autocomplete="off" data-i18n-ph="phCat">
+      <datalist id="catList"></datalist>
+      <div class="modal-actions">
+        <button type="submit" class="btn primary" data-i18n="save"></button>
+        <button type="button" class="btn" id="cancelBtn" data-i18n="cancel"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة التعليمات (أيقونة اللمبة) -->
+<div class="overlay hidden" id="tipsOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
+    <div class="modal-head">
+      <h2 id="tipsTitle" data-i18n="tipsTitle"></h2>
+      <button type="button" class="close-x" id="closeTips" aria-label="✕">✕</button>
+    </div>
+    <ul class="tips-list" id="tipsList"></ul>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="tipsOk" data-i18n="tipsOk"></button>
+    </div>
+  </div>
+</div>
+
+<!-- أيقونة اللمبة العائمة -->
+<button class="tips-btn" id="tipsBtn" data-i18n-title="tipsBtnTitle" aria-label="💡">💡</button>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   ✏️ لإضافة كلمات تظهر لكل الزوار هناك طريقتان:
+   1) الطريقة الأساسية (عند الاستضافة على GitHub Pages / Vercel):
+      عدّل ملف الداتابيز words.json الموجود بجانب هذا الملف —
+      يُجلب تلقائيًا عند فتح الموقع.
+   2) عند فتح الملف محليًا (file://) أو فشل جلب words.json
+      تُستخدم القائمة الاحتياطية المدمجة التالية، أضف فيها سطرًا:
+   { en: "English Term", ar: "الترجمة العربية", cat: "عام" },
+   ============================================================ */
+let DEFAULT_WORDS = [
+  { en: "Cybersecurity",            ar: "الأمن السيبراني",                 cat: "عام" },
+  { en: "Firewall",                 ar: "جدار الحماية",                    cat: "عام" },
+  { en: "Data Breach",              ar: "تسريب البيانات",                  cat: "عام" },
+  { en: "Backup",                   ar: "نسخة احتياطية",                   cat: "عام" },
+  { en: "Dark Web",                 ar: "الويب المظلم",                    cat: "عام" },
+  { en: "Digital Forensics",        ar: "الأدلة الجنائية الرقمية",          cat: "عام" },
+  { en: "Incident Response",        ar: "الاستجابة للحوادث",               cat: "عام" },
+  { en: "Threat Intelligence",      ar: "استخبارات التهديدات",             cat: "عام" },
+  { en: "Patch Management",         ar: "إدارة التحديثات الأمنية",          cat: "عام" },
+  { en: "Malware",                  ar: "برمجية خبيثة",                    cat: "برمجيات خبيثة" },
+  { en: "Virus",                    ar: "فيروس",                          cat: "برمجيات خبيثة" },
+  { en: "Worm",                     ar: "دودة",                            cat: "برمجيات خبيثة" },
+  { en: "Trojan Horse",             ar: "حصان طروادة",                     cat: "برمجيات خبيثة" },
+  { en: "Ransomware",               ar: "برمجية الفدية",                   cat: "برمجيات خبيثة" },
+  { en: "Spyware",                  ar: "برمجية تجسس",                     cat: "برمجيات خبيثة" },
+  { en: "Adware",                   ar: "برمجية إعلانية",                  cat: "برمجيات خبيثة" },
+  { en: "Keylogger",                ar: "مسجِّل ضربات المفاتيح",            cat: "برمجيات خبيثة" },
+  { en: "Rootkit",                  ar: "روت كِت",                        cat: "برمجيات خبيثة" },
+  { en: "Botnet",                   ar: "شبكة حواسيب مخترقة (بوت نت)",     cat: "برمجيات خبيثة" },
+  { en: "Phishing",                 ar: "التصيّد الاحتيالي",               cat: "هجمات" },
+  { en: "Spear Phishing",           ar: "التصيّد المستهدف",                cat: "هجمات" },
+  { en: "DDOS Attack",              ar: "هجوم حجب الخدمة الموزّع",         cat: "هجمات" },
+  { en: "SQL Injection",            ar: "حقن استعلامات قواعد البيانات",    cat: "هجمات" },
+  { en: "Cross-Site Scripting",     ar: "البرمجة النصية عبر المواقع",       cat: "هجمات" },
+  { en: "Zero-Day",                ar: "ثغرة اليوم صفر",                  cat: "هجمات" },
+  { en: "Social Engineering",       ar: "الهندسة الاجتماعية",              cat: "هجمات" },
+  { en: "Brute Force Attack",      ar: "هجوم القوة الغاشمة",              cat: "هجمات" },
+  { en: "Encryption",               ar: "التشفير",                         cat: "تشفير ومصادقة" },
+  { en: "Decryption",               ar: "فك التشفير",                      cat: "تشفير ومصادقة" },
+  { en: "Two-Factor Authentication",ar: "المصادقة ثنائية العوامل",         cat: "تشفير ومصادقة" },
+  { en: "Password",                 ar: "كلمة المرور",                     cat: "تشفير ومصادقة" },
+  { en: "VPN",                      ar: "شبكة افتراضية خاصة",              cat: "تشفير ومصادقة" },
+  { en: "Proxy Server",             ar: "خادم وسيط",                       cat: "تشفير ومصادقة" },
+  { en: "Biometrics",               ar: "القياسات الحيوية",                cat: "تشفير ومصادقة" },
+  { en: "Hacking",                  ar: "الاختراق",                        cat: "اختراق وأدوات" },
+  { en: "Ethical Hacker",           ar: "الهاكر الأخلاقي",                 cat: "اختراق وأدوات" },
+  { en: "Vulnerability",            ar: "ثغرة أمنية",                      cat: "اختراق وأدوات" },
+  { en: "Exploit",                  ar: "استغلال الثغرة",                  cat: "اختراق وأدوات" },
+  { en: "Penetration Testing",     ar: "اختبار الاختراق",                 cat: "اختراق وأدوات" },
+  { en: "Intrusion Detection System", ar: "نظام كشف التسلل",               cat: "اختراق وأدوات" },
+  { en: "Antivirus",                ar: "برنامج مكافحة الفيروسات",         cat: "اختراق وأدوات" },
+  { en: "Patch",                    ar: "رقعة أمنية تصحيحية",              cat: "اختراق وأدوات" }
+];
+
+/* ================= الترجمة (عربي / English) ================= */
+const I18N = {
+  ar: {
+    dir: "rtl", htmlLang: "ar",
+    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — مرّر على البطاقة لتسمع اللفظ الإنجليزي، واضغط عليها لترى الترجمة العربية",
+    searchPh: "ابحث بالإنجليزية أو العربية...",
+    add: "➕ إضافة كلمة", export: "📤 تصدير", import: "📥 استيراد",
+    del: "✏️ حذف", delEnd: "✅ إنهاء الحذف", reset: "♻️ استعادة",
+    langBtn: "English", langTitle: "Switch to English",
+    addTitle: "إضافة كلمة جديدة", exportTitle: "حفظ كل الكلمات في ملف JSON",
+    importTitle: "استيراد كلمات من ملف JSON", delTitleBtn: "إظهار زر الحذف على البطاقات",
+    resetTitle: "حذف الإضافات واستعادة الكلمات الافتراضية",
+    tipsBtnTitle: "التعليمات والملاحظات",
+    statsWords: "الكلمات", statsCats: "التصنيفات", all: "الكل",
+    hintFront: "🔊 مرّر للنطق • اضغط للقلب", hintBack: "اضغط للعودة",
+    speakTitle: "انطق الكلمة", delTitle: "حذف الكلمة",
+    cardAria: " — اضغط لعرض الترجمة", speakAria: "انطق ",
+    empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
+    modalTitle: "➕ إضافة كلمة جديدة",
+    modalSub: "ستُضاف فورًا إلى البطاقات وتُحفظ تلقائيًا في متصفحك.",
+    fEn: "الكلمة بالإنجليزية *", fAr: "الترجمة العربية *", fCat: "التصنيف (اختياري)",
+    phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
+    save: "💾 حفظ الكلمة", cancel: "إلغاء",
+    addedTpl: "✅ أُضيفت: {en} = {ar}",
+    dupTpl: "⚠️ هذه الكلمة موجودة بالفعل: {en}",
+    required: "⚠️ يجب إدخال الكلمة بالإنجليزية والترجمة العربية",
+    deletedTpl: "🗑️ حُذفت: {en}",
+    confirmDelTpl: 'حذف الكلمة "{en}"؟',
+    confirmReset: "حذف كل إضافاتك واستعادة الكلمات الافتراضية؟",
+    exportTpl: "📤 تم تصدير {n} كلمة إلى cyber-words.json",
+    importedTpl: "📥 تم استيراد {n} كلمة جديدة",
+    noNew: "لا توجد كلمات جديدة في الملف",
+    badFile: "⚠️ ملف غير صالح — المتوقع ملف JSON فيه en و ar",
+    resetDone: "♻️ استُعيدت الكلمات الافتراضية",
+    delOn: "وضع الحذف: اضغط ✕ على أي بطاقة لحذفها",
+    delOff: "تم إنهاء وضع الحذف",
+    localFail: "تعذّر الحفظ في المتصفح",
+    tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
+    footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
+    tips: [
+      "🔊 مرّر الماوس على أي بطاقة لتسمع نطق الكلمة بالإنجليزية، واضغط عليها لتنقلب وتظهر الترجمة العربية.",
+      "📱 على الجوال: الضغطة على البطاقة تنطق الكلمة وتقلبها في نفس الوقت، وزر Enter من الكيبورد يعمل كذلك.",
+      "🔎 استخدم شريط البحث للبحث بالإنجليزية أو العربية، وأزرار التصنيفات للفلترة.",
+      "➕ أضف كلماتك الخاصة من نموذج الإضافة — تُحفظ تلقائيًا في متصفحك ولا تُفقد عند إعادة التحميل.",
+      "📤📥 لنقل كلماتك إلى جهاز أو متصفح آخر: صدّرها في ملف JSON ثم استوردها هناك.",
+      "⚠️ لو لم يصدر الصوت عند المرور بالماوس، اضغط في أي مكان بالصفحة مرة واحدة لتفعيل الصوت (سياسة المتصفحات).",
+      "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة دون أي تخريب."
+    ]
+  },
+  en: {
+    dir: "ltr", htmlLang: "en",
+    subtitle: "Interactive flashcards for learning cybersecurity terms — hover a card to hear the English pronunciation, click it to flip and see the Arabic translation",
+    searchPh: "Search in English or Arabic...",
+    add: "➕ Add Word", export: "📤 Export", import: "📥 Import",
+    del: "✏️ Delete", delEnd: "✅ Done", reset: "♻️ Reset",
+    langBtn: "عربي", langTitle: "التبديل إلى العربية",
+    addTitle: "Add a new word", exportTitle: "Save all words to a JSON file",
+    importTitle: "Import words from a JSON file", delTitleBtn: "Show the delete button on cards",
+    resetTitle: "Remove additions and restore the default words",
+    tipsBtnTitle: "Instructions & tips",
+    statsWords: "Words", statsCats: "Categories", all: "All",
+    hintFront: "🔊 Hover to hear • Click to flip", hintBack: "Click to flip back",
+    speakTitle: "Pronounce the word", delTitle: "Delete the word",
+    cardAria: " — press to see the translation", speakAria: "Pronounce ",
+    empty: "😕 No matching results — try another word or add a new one.",
+    modalTitle: "➕ Add New Word",
+    modalSub: "It will be added instantly and saved automatically in your browser.",
+    fEn: "English word *", fAr: "Arabic translation *", fCat: "Category (optional)",
+    phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
+    save: "💾 Save Word", cancel: "Cancel",
+    addedTpl: "✅ Added: {en} = {ar}",
+    dupTpl: "⚠️ This word already exists: {en}",
+    required: "⚠️ Please enter both the English word and the Arabic translation",
+    deletedTpl: "🗑️ Deleted: {en}",
+    confirmDelTpl: 'Delete the word "{en}"?',
+    confirmReset: "Remove all your additions and restore the default words?",
+    exportTpl: "📤 Exported {n} words to cyber-words.json",
+    importedTpl: "📥 Imported {n} new words",
+    noNew: "No new words found in the file",
+    badFile: "⚠️ Invalid file — expected JSON with en and ar",
+    resetDone: "♻️ Default words restored",
+    delOn: "Delete mode: press ✕ on any card to remove it",
+    delOff: "Delete mode ended",
+    localFail: "Could not save in this browser",
+    tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
+    footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
+    tips: [
+      "🔊 Hover any card to hear the English pronunciation, and click it to flip and see the Arabic translation.",
+      "📱 On mobile: tapping a card pronounces and flips it at once; the Enter key works too.",
+      "🔎 Use the search bar for English or Arabic search, and the category buttons to filter.",
+      "➕ Add your own words from the add form — they are saved automatically in your browser and survive reloads.",
+      "📤📥 To move your words to another device or browser: export them as a JSON file, then import it there.",
+      "⚠️ If no sound plays on hover, click anywhere on the page once to unlock audio (browser policy).",
+      "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list."
+    ]
+  }
+};
+
+const LANG_KEY = "cyberVocabLang";
+let LANG = "ar";
+try {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "en" || saved === "ar") LANG = saved;
+} catch (e) { /* التخزين غير متاح */ }
+const t = k => I18N[LANG][k];
+const tpl = (k, p) => t(k).replace(/\{(\w+)\}/g, (m, x) => (p && p[x] != null) ? p[x] : m);
+
+function applyLang() {
+  const L = I18N[LANG];
+  document.documentElement.dir = L.dir;
+  document.documentElement.lang = L.htmlLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = L[el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = L[el.dataset.i18nPh]; });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = L[el.dataset.i18nTitle]; });
+  const eb = document.getElementById("editBtn");
+  if (document.body.classList.contains("edit-mode")) eb.textContent = t("delEnd");
+  renderTips();
+  render();
+}
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  LANG = LANG === "ar" ? "en" : "ar";
+  try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
+  applyLang();
+});
+
+/* أيقونات التصنيفات */
+const CAT_ICONS = {
+  "عام": "📚", "برمجيات خبيثة": "🦠", "هجمات": "⚔️",
+  "تشفير ومصادقة": "🔐", "اختراق وأدوات": "💻"
+};
+const iconFor = c => CAT_ICONS[c] || "🗂️";
+
+/* ================= الحالة والتخزين ================= */
+const STORAGE_KEY = "cyberFlashcards_v1";
+const state = { search: "", cat: "الكل" };
+
+// التخزين: كلمات المستخدم الخاصة + قائمة الافتراضية المحذوفة
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.custom) && Array.isArray(s.hidden)) return s;
+    }
+  } catch (e) { /* بيانات تالفة → تجاهل */ }
+  return { custom: [], hidden: [] };
+}
+let store = loadStore();
+
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+  catch (e) { toast(t("localFail"), true); }
+}
+
+const norm = s => (s || "").toString().trim();
+const key = s => norm(s).toLowerCase();
+
+// دمج الافتراضي + إضافات المستخدم (بدون تكرار، مع استثناء المحذوفات الافتراضية)
+function buildWords() {
+  const out = [];
+  const seen = new Set();
+  const push = w => {
+    const k = key(w.en);
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    out.push({ en: norm(w.en), ar: norm(w.ar), cat: norm(w.cat) || "عام" });
+  };
+  DEFAULT_WORDS.filter(w => !store.hidden.includes(key(w.en))).forEach(push);
+  store.custom.forEach(push);
+  return out;
+}
+let words = buildWords();
+
+/* ================= النطق ================= */
+let lastSpeak = { t: 0, w: "" };
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  const now = Date.now();
+  if (lastSpeak.w === text && now - lastSpeak.t < 400) return; // منع التكرار السريع
+  lastSpeak = { t: now, w: text };
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.9; u.pitch = 1;
+    speechSynthesis.speak(u);
+  } catch (e) { /* الصوت غير مدعوم */ }
+}
+
+/* ================= بناء البطاقات ================= */
+const grid = document.getElementById("grid");
+const emptyBox = document.getElementById("empty");
+
+function filtered() {
+  const q = key(state.search);
+  return words.filter(w =>
+    state.cat === "الكل" || w.cat === state.cat
+  ).filter(w =>
+    !q || key(w.en).includes(q) || norm(w.ar).includes(state.search.trim()) || key(w.cat).includes(q)
+  );
+}
+
+function makeCard(w) {
+  const isDefault = DEFAULT_WORDS.some(d => key(d.en) === key(w.en));
+  const card = document.createElement("div");
+  card.className = "card";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", w.en + t("cardAria"));
+
+  const inner = document.createElement("div");
+  inner.className = "card-inner";
+
+  const front = document.createElement("div");
+  front.className = "face front";
+  const b1 = document.createElement("span"); b1.className = "badge";
+  b1.textContent = iconFor(w.cat) + " " + w.cat;
+  const wordEn = document.createElement("div"); wordEn.className = "word en"; wordEn.lang = "en";
+  wordEn.textContent = w.en;
+  const h1 = document.createElement("div"); h1.className = "hint"; h1.textContent = t("hintFront");
+  front.append(b1, wordEn, h1);
+
+  const back = document.createElement("div");
+  back.className = "face back";
+  const b2 = document.createElement("span"); b2.className = "badge"; b2.textContent = w.en;
+  const wordAr = document.createElement("div"); wordAr.className = "word ar";
+  wordAr.textContent = w.ar;
+  const h2 = document.createElement("div"); h2.className = "hint"; h2.textContent = t("hintBack");
+  back.append(b2, wordAr, h2);
+
+  inner.append(front, back);
+  card.append(inner);
+
+  // زر النطق اليدوي
+  const sp = document.createElement("button");
+  sp.className = "speak-btn"; sp.textContent = "🔊";
+  sp.title = t("speakTitle"); sp.setAttribute("aria-label", t("speakAria") + w.en);
+  sp.addEventListener("click", e => { e.stopPropagation(); speak(w.en); });
+  card.append(sp);
+
+  // زر الحذف (يظهر في وضع التعديل)
+  const del = document.createElement("button");
+  del.className = "del-btn"; del.textContent = "✕";
+  del.title = t("delTitle"); del.setAttribute("aria-label", t("delTitle") + ": " + w.en);
+  del.addEventListener("click", e => { e.stopPropagation(); removeWord(w, isDefault); });
+  card.append(del);
+
+  // مرور الماوس → نطق
+  card.addEventListener("mouseenter", () => speak(w.en));
+  // الضغط → قلب + نطق (يشمل اللمس على الجوال)
+  card.addEventListener("click", () => { card.classList.toggle("flipped"); speak(w.en); });
+  card.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      card.classList.toggle("flipped"); speak(w.en);
+    }
+  });
+  return card;
+}
+
+function render() {
+  const list = filtered();
+  grid.replaceChildren();
+  list.forEach(w => grid.append(makeCard(w)));
+  emptyBox.textContent = t("empty");
+  emptyBox.classList.toggle("hidden", list.length > 0);
+  document.getElementById("statTotal").textContent = words.length;
+  document.getElementById("statCats").textContent = new Set(words.map(w => w.cat)).size;
+  renderChips();
+}
+
+/* ================= التصنيفات ================= */
+function renderChips() {
+  const chips = document.getElementById("chips");
+  chips.replaceChildren();
+  const cats = ["الكل", ...[...new Set(words.map(w => w.cat))].sort((a, b) => a.localeCompare(b, "ar"))];
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.cat === c ? " active" : "");
+    b.textContent = c === "الكل" ? t("all") : c;
+    b.addEventListener("click", () => { state.cat = c; render(); });
+    chips.append(b);
+  });
+  // قائمة الاقتراحات في نموذج الإضافة
+  const dl = document.getElementById("catList");
+  dl.replaceChildren();
+  [...new Set(words.map(w => w.cat))].forEach(c => {
+    const o = document.createElement("option"); o.value = c; dl.append(o);
+  });
+}
+
+/* ================= إضافة / حذف ================= */
+function addWord(en, ar, cat) {
+  en = norm(en); ar = norm(ar); cat = norm(cat) || "عام";
+  if (!en || !ar) { toast(t("required"), true); return false; }
+  if (words.some(w => key(w.en) === key(en))) { toast(tpl("dupTpl", { en }), true); return false; }
+  store.custom.push({ en, ar, cat });
+  // إن كانت محذوفة من الافتراضي فأعِدها
+  store.hidden = store.hidden.filter(h => h !== key(en));
+  saveStore();
+  words = buildWords();
+  render();
+  toast(tpl("addedTpl", { en, ar }));
+  return true;
+}
+
+function removeWord(w, isDefault) {
+  if (!confirm(tpl("confirmDelTpl", { en: w.en }))) return;
+  if (isDefault) store.hidden.push(key(w.en));
+  else store.custom = store.custom.filter(c => key(c.en) !== key(w.en));
+  saveStore();
+  words = buildWords();
+  render();
+  toast(tpl("deletedTpl", { en: w.en }));
+}
+
+/* ================= نافذة الإضافة ================= */
+const overlay = document.getElementById("overlay");
+function openModal() {
+  overlay.classList.remove("hidden");
+  document.getElementById("enInput").focus();
+}
+function closeModal() { overlay.classList.add("hidden"); }
+
+document.getElementById("addBtn").addEventListener("click", openModal);
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("cancelBtn").addEventListener("click", closeModal);
+overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
+
+document.getElementById("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ok = addWord(
+    document.getElementById("enInput").value,
+    document.getElementById("arInput").value,
+    document.getElementById("catInput").value
+  );
+  if (ok) { e.target.reset(); closeModal(); }
+});
+
+/* ================= نافذة التعليمات (أيقونة اللمبة) ================= */
+function renderTips() {
+  const ul = document.getElementById("tipsList");
+  ul.replaceChildren();
+  t("tips").forEach(txt => {
+    const li = document.createElement("li");
+    li.textContent = txt;
+    ul.append(li);
+  });
+}
+const tipsOverlay = document.getElementById("tipsOverlay");
+document.getElementById("tipsBtn").addEventListener("click", () => {
+  tipsOverlay.classList.remove("hidden");
+});
+document.getElementById("closeTips").addEventListener("click", () => tipsOverlay.classList.add("hidden"));
+document.getElementById("tipsOk").addEventListener("click", () => tipsOverlay.classList.add("hidden"));
+tipsOverlay.addEventListener("click", e => { if (e.target === tipsOverlay) tipsOverlay.classList.add("hidden"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); tipsOverlay.classList.add("hidden"); } });
+
+/* ================= بحث / أوضاع ================= */
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value; render();
+});
+
+document.getElementById("editBtn").addEventListener("click", e => {
+  document.body.classList.toggle("edit-mode");
+  const on = document.body.classList.contains("edit-mode");
+  e.target.classList.toggle("danger-active", on);
+  e.target.textContent = on ? t("delEnd") : t("del");
+  toast(on ? t("delOn") : t("delOff"));
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm(t("confirmReset"))) return;
+  store = { custom: [], hidden: [] };
+  saveStore();
+  words = buildWords();
+  state.search = ""; document.getElementById("searchInput").value = "";
+  state.cat = "الكل";
+  render();
+  toast(t("resetDone"));
+});
+
+/* ================= تصدير / استيراد ================= */
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cyber-words.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(tpl("exportTpl", { n: words.length }));
+});
+
+const fileInput = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      const arr = Array.isArray(data) ? data : (Array.isArray(data.words) ? data.words : null);
+      if (!arr) throw new Error("bad");
+      let added = 0;
+      arr.forEach(item => {
+        if (item && typeof item.en === "string" && typeof item.ar === "string") {
+          if (!words.some(w => key(w.en) === key(item.en))) {
+            store.custom.push({ en: norm(item.en), ar: norm(item.ar), cat: norm(item.cat) || "عام" });
+            added++;
+          }
+        }
+      });
+      saveStore(); words = buildWords(); render();
+      toast(added > 0 ? tpl("importedTpl", { n: added }) : t("noNew"), added === 0);
+    } catch (err) { toast(t("badFile"), true); }
+  };
+  r.readAsText(f);
+  fileInput.value = "";
+});
+
+/* ================= توست ================= */
+let toastTimer = null;
+function toast(msg, isError) {
+  const tEl = document.getElementById("toast");
+  tEl.textContent = msg;
+  tEl.classList.toggle("error", !!isError);
+  tEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => tEl.classList.remove("show"), 2600);
+}
+
+/* تشغيل أولي */
+applyLang();
+
+/* ============================================================
+   📁 ملف الداتابيز words.json:
+   عند الاستضافة (GitHub Pages / Vercel) يُجلب ملف words.json
+   تلقائيًا كمصدر أساسي للكلمات — عدّله لإضافة كلمات لكل الزوار.
+   عند الفتح المحلي (file://) أو فشل الجلب لأي سبب (ملف تالف،
+   صيغة خاطئة...) تعمل القائمة المدمجة بشكل طبيعي دون أي تخريب.
+   ============================================================ */
+(async function loadDataFile() {
+  if (location.protocol === "file:") return;
+  try {
+    const res = await fetch("words.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (Array.isArray(data.words) ? data.words : null);
+    if (!arr || !arr.length) return;
+    const clean = arr.filter(w =>
+      w && typeof w.en === "string" && typeof w.ar === "string" && w.en.trim() && w.ar.trim()
+    );
+    if (!clean.length) return;
+    DEFAULT_WORDS = clean;
+    words = buildWords();
+    render();
+  } catch (e) { /* فشل الجلب → تُستخدم القائمة المدمجة */ }
+})();
+</script>
+</body>
+</html>
