@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: مرّر لتسمع اللفظ الإنجليزي، واضغط لترى الترجمة العربية">
-<title>CYBERSECURITY VOCABULARY 🛡️</title>
+<title>CYBERSECURITY VOCABULARY</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1428'/%3E%3Cg stroke='%2322d3ee' stroke-width='2.5' opacity='.85' fill='none'%3E%3Cpath d='M32 14 L14 46 M32 14 L50 46 M14 46 L50 46 M32 33 L32 14 M32 33 L14 46 M32 33 L50 46'/%3E%3C/g%3E%3Ccircle cx='32' cy='14' r='5' fill='%2322d3ee'/%3E%3Ccircle cx='14' cy='46' r='5' fill='%23a78bfa'/%3E%3Ccircle cx='50' cy='46' r='5' fill='%2334d399'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%23e8eefc'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -39,10 +40,27 @@
   header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .logo-wrap{width:58px;height:58px;flex:0 0 58px;animation:pulse 3.2s ease-in-out infinite}
   .logo-svg{width:100%;height:100%}
+  .logo-svg .hub{
+    transform-box:fill-box;transform-origin:center;
+    animation:hub 2.6s ease-in-out infinite;
+  }
+  @keyframes hub{
+    0%,100%{transform:scale(1);opacity:.85}
+    50%{transform:scale(1.4);opacity:1}
+  }
   @keyframes pulse{
     0%,100%{filter:drop-shadow(0 0 5px rgba(34,211,238,.3))}
     50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.75))}
   }
+
+  /* ===== الشبكة المتحركة خلف الجزء العلوي ===== */
+  #netCanvas{
+    position:absolute;top:0;left:0;width:100%;height:440px;
+    z-index:-1;pointer-events:none;opacity:.9;
+    -webkit-mask-image:linear-gradient(#000 55%, transparent 100%);
+    mask-image:linear-gradient(#000 55%, transparent 100%);
+  }
+  @media (prefers-reduced-motion: reduce){ #netCanvas{display:none} }
   .title-box{flex:1 1 260px;min-width:0}
   .site-title{
     direction:ltr;text-align:start;font-size:clamp(1.15rem,3.6vw,1.95rem);
@@ -90,6 +108,23 @@
   }
   .chip:hover{border-color:var(--cyan);color:var(--text)}
   .chip.active{background:rgba(34,211,238,.15);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+
+  /* ===== أزرار الترتيب ===== */
+  .sortbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .sort-btn{
+    padding:6px 13px;border-radius:999px;font-size:.76rem;cursor:pointer;
+    background:var(--panel);border:1px solid var(--border);color:var(--muted);
+    transition:all .2s;font-family:inherit;
+  }
+  .sort-btn:hover{border-color:var(--purple);color:var(--text)}
+  .sort-btn.active{background:rgba(167,139,250,.14);border-color:var(--purple);color:var(--purple);font-weight:700}
+
+  /* ===== السحب والإفلات (الترتيب الحر) ===== */
+  body.manual-mode .card{touch-action:none;cursor:grab}
+  body.manual-mode .grid{outline:2px dashed rgba(167,139,250,.35);outline-offset:8px;border-radius:14px}
+  .card.dragging{opacity:.4;outline:2px dashed var(--purple) !important;outline-offset:2px;border-radius:12px}
+  .card.drag-over{outline:2px solid var(--green) !important;outline-offset:2px;border-radius:12px}
+  body.manual-mode .card.dragging{cursor:grabbing}
 
   /* ===== شبكة البطاقات (بطاقات أصغر = كلمات أكثر) ===== */
   .grid{
@@ -218,6 +253,7 @@
 </style>
 </head>
 <body>
+<canvas id="netCanvas" aria-hidden="true"></canvas>
 <div class="container">
 
   <header>
@@ -229,14 +265,16 @@
             <stop offset="1" stop-color="#7c3aed"/>
           </linearGradient>
         </defs>
-        <path d="M32 4 L54 12 V30 C54 45 44 55 32 60 C20 55 10 45 10 30 V12 Z"
-              fill="rgba(34,211,238,.06)" stroke="url(#lg)" stroke-width="3"/>
-        <path d="M32 17 V27 M32 27 H23 M32 27 H41 M32 27 V41"
-              stroke="#22d3ee" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <circle cx="32" cy="17" r="3" fill="#22d3ee"/>
-        <circle cx="23" cy="27" r="3" fill="#7c3aed"/>
-        <circle cx="41" cy="27" r="3" fill="#7c3aed"/>
-        <circle cx="32" cy="41" r="3" fill="#34d399"/>
+        <!-- خيوط الشبكة -->
+        <g stroke="url(#lg)" stroke-width="2.2" fill="none" opacity=".95">
+          <path d="M32 12 L12 46 L52 46 Z"/>
+          <path d="M32 33 L32 12 M32 33 L12 46 M32 33 L52 46"/>
+        </g>
+        <!-- العقد -->
+        <circle class="hub" cx="32" cy="33" r="5.5" fill="#22d3ee"/>
+        <circle cx="32" cy="12" r="4" fill="#22d3ee"/>
+        <circle cx="12" cy="46" r="4" fill="#a78bfa"/>
+        <circle cx="52" cy="46" r="4" fill="#34d399"/>
       </svg>
     </div>
     <div class="title-box">
@@ -262,6 +300,13 @@
     <button class="btn" id="importBtn" data-i18n="import" data-i18n-title="importTitle"></button>
     <button class="btn" id="editBtn" data-i18n="del" data-i18n-title="delTitleBtn"></button>
     <button class="btn" id="resetBtn" data-i18n="reset" data-i18n-title="resetTitle"></button>
+  </div>
+
+  <div class="sortbar" id="sortbar">
+    <button type="button" class="sort-btn" data-mode="shuffle" data-i18n="sortShuffle" data-i18n-title="sortShuffleTitle"></button>
+    <button type="button" class="sort-btn" data-mode="alpha" data-i18n="sortAlpha" data-i18n-title="sortAlphaTitle"></button>
+    <button type="button" class="sort-btn" data-mode="added" data-i18n="sortAdded" data-i18n-title="sortAddedTitle"></button>
+    <button type="button" class="sort-btn" data-mode="manual" data-i18n="sortManual" data-i18n-title="sortManualTitle"></button>
   </div>
 
   <div class="chips" id="chips"></div>
@@ -409,6 +454,15 @@ const I18N = {
     delOn: "وضع الحذف: اضغط ✕ على أي بطاقة لحذفها",
     delOff: "تم إنهاء وضع الحذف",
     localFail: "تعذّر الحفظ في المتصفح",
+    sortShuffle: "🎲 عشوائي", sortAlpha: "🔤 أبجدي", sortAdded: "🕒 حسب الإضافة", sortManual: "✋ ترتيبي",
+    sortShuffleTitle: "خلط ترتيب البطاقات عشوائيًا",
+    sortAlphaTitle: "ترتيب البطاقات أبجديًا (A–Z)",
+    sortAddedTitle: "الترتيب حسب تسلسل الإضافة (الافتراضي أولاً ثم إضافاتك)",
+    sortManualTitle: "ترتيبي: اسحب البطاقات لترتيبها كما تحب — يُحفظ تلقائيًا",
+    manualOn: "✋ اسحب أي بطاقة إلى مكانها الجديد — الترتيب يُحفظ تلقائيًا",
+    orderSaved: "✅ تم حفظ ترتيبك",
+    autoSwap: "🔄 اكتشاف تلقائي للغة الكلمة",
+    autoCatTpl: "🏷️ تصنيف تلقائي: {cat}",
     tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
     tips: [
@@ -418,7 +472,9 @@ const I18N = {
       "➕ أضف كلماتك الخاصة من نموذج الإضافة — تُحفظ تلقائيًا في متصفحك ولا تُفقد عند إعادة التحميل.",
       "📤📥 لنقل كلماتك إلى جهاز أو متصفح آخر: صدّرها في ملف JSON ثم استوردها هناك.",
       "⚠️ لو لم يصدر الصوت عند المرور بالماوس، اضغط في أي مكان بالصفحة مرة واحدة لتفعيل الصوت (سياسة المتصفحات).",
-      "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة دون أي تخريب."
+      "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة دون أي تخريب.",
+      "🎲 اضغط زر (ترتيبي) ✋ ثم اسحب أي بطاقة إلى مكانها الجديد لترتيبها بمزاجك — ترتيبك يُحفظ تلقائيًا. وهناك أيضًا: عشوائي / أبجدي / حسب الإضافة.",
+      "🧠 عند إضافة كلمة: يكتشف الموقع تلقائيًا إن كانت عربية أو إنجليزية حتى لو كتبتها في الخانة المعاكسة، ويخمّن التصنيف تلقائيًا لو تركته فارغًا."
     ]
   },
   en: {
@@ -456,6 +512,15 @@ const I18N = {
     delOn: "Delete mode: press ✕ on any card to remove it",
     delOff: "Delete mode ended",
     localFail: "Could not save in this browser",
+    sortShuffle: "🎲 Shuffle", sortAlpha: "🔤 A–Z", sortAdded: "🕒 By added", sortManual: "✋ My order",
+    sortShuffleTitle: "Shuffle the cards randomly",
+    sortAlphaTitle: "Sort the cards alphabetically (A–Z)",
+    sortAddedTitle: "Order by when they were added (defaults first, then yours)",
+    sortManualTitle: "My order: drag the cards to arrange them — saved automatically",
+    manualOn: "✋ Drag any card to its new place — your order is saved automatically",
+    orderSaved: "✅ Your order has been saved",
+    autoSwap: "🔄 Word language auto-detected",
+    autoCatTpl: "🏷️ Auto category: {cat}",
     tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
     footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
     tips: [
@@ -465,7 +530,9 @@ const I18N = {
       "➕ Add your own words from the add form — they are saved automatically in your browser and survive reloads.",
       "📤📥 To move your words to another device or browser: export them as a JSON file, then import it there.",
       "⚠️ If no sound plays on hover, click anywhere on the page once to unlock audio (browser policy).",
-      "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list."
+      "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list.",
+      "🎲 Press (My order) ✋ then drag any card to its new place to arrange them your way — your order is saved automatically. Also available: Shuffle / A–Z / By added.",
+      "🧠 When adding a word: the site auto-detects Arabic or English even if you typed it in the opposite field, and guesses the category automatically if you leave it empty."
     ]
   }
 };
@@ -509,16 +576,20 @@ const iconFor = c => CAT_ICONS[c] || "🗂️";
 const STORAGE_KEY = "cyberFlashcards_v1";
 const state = { search: "", cat: "الكل" };
 
-// التخزين: كلمات المستخدم الخاصة + قائمة الافتراضية المحذوفة
+// التخزين: كلمات المستخدم الخاصة + المحذوفات + الترتيب الحر ووضع الترتيب
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && Array.isArray(s.custom) && Array.isArray(s.hidden)) return s;
+      if (s && Array.isArray(s.custom) && Array.isArray(s.hidden)) {
+        if (!Array.isArray(s.order)) s.order = [];
+        if (!["shuffle", "alpha", "added", "manual"].includes(s.orderMode)) s.orderMode = "added";
+        return s;
+      }
     }
   } catch (e) { /* بيانات تالفة → تجاهل */ }
-  return { custom: [], hidden: [] };
+  return { custom: [], hidden: [], order: [], orderMode: "added" };
 }
 let store = loadStore();
 
@@ -578,6 +649,7 @@ function makeCard(w) {
   const isDefault = DEFAULT_WORDS.some(d => key(d.en) === key(w.en));
   const card = document.createElement("div");
   card.className = "card";
+  card.dataset.k = key(w.en);
   card.tabIndex = 0;
   card.setAttribute("role", "button");
   card.setAttribute("aria-label", w.en + t("cardAria"));
@@ -619,10 +691,15 @@ function makeCard(w) {
   del.addEventListener("click", e => { e.stopPropagation(); removeWord(w, isDefault); });
   card.append(del);
 
-  // مرور الماوس → نطق
-  card.addEventListener("mouseenter", () => speak(w.en));
-  // الضغط → قلب + نطق (يشمل اللمس على الجوال)
-  card.addEventListener("click", () => { card.classList.toggle("flipped"); speak(w.en); });
+  // مرور الماوس → نطق مرة واحدة واحدة فقط لكل دخول (لا يتكرر)
+  let hovered = false;
+  card.addEventListener("mouseenter", () => { if (!hovered) { hovered = true; speak(w.en); } });
+  card.addEventListener("mouseleave", () => { hovered = false; });
+  // الضغط → قلب + نطق (يشمل اللمس على الجوال) — ما لم تكن نقرة نهاية سحب
+  card.addEventListener("click", () => {
+    if (justDragged) return;
+    card.classList.toggle("flipped"); speak(w.en);
+  });
   card.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -633,7 +710,7 @@ function makeCard(w) {
 }
 
 function render() {
-  const list = filtered();
+  const list = applyOrder(filtered());
   grid.replaceChildren();
   list.forEach(w => grid.append(makeCard(w)));
   emptyBox.textContent = t("empty");
@@ -641,6 +718,7 @@ function render() {
   document.getElementById("statTotal").textContent = words.length;
   document.getElementById("statCats").textContent = new Set(words.map(w => w.cat)).size;
   renderChips();
+  updateSortUI();
 }
 
 /* ================= التصنيفات ================= */
@@ -664,17 +742,44 @@ function renderChips() {
 }
 
 /* ================= إضافة / حذف ================= */
+// اكتشاف تلقائي للغة: نص عربي في خانة الإنجليزية أو العكس → تُصحَّح تلقائيًا
+const isArabicText = s => /[\u0600-\u06FF]/.test(s || "");
+const hasLatinText = s => /[A-Za-z]/.test(s || "");
+
+// تخمين التصنيف تلقائيًا من الكلمة نفسها لو لم يختر المستخدم تصنيفًا
+const CAT_RULES = [
+  ["برمجيات خبيثة", ["malware","virus","worm","trojan","ransom","spyware","adware","keylog","rootkit","botnet","backdoor","bot net"]],
+  ["هجمات", ["phishing","phish","spear","ddos","dos attack","denial of service","sql injection","xss","cross-site","zero-day","zero day","social engineering","brute force","spoof","mitm","man-in-the-middle","hijack","attack"]],
+  ["تشفير ومصادقة", ["encrypt","decrypt","cipher","hash","password","auth","2fa","mfa","otp","one-time","vpn","proxy","tls","ssl","https","biometric","token","certificate","passkey"]],
+  ["اختراق وأدوات", ["hack","exploit","pentest","penetration","vulnerability","scanner","nmap","metasploit","kali","burp","osint","forensic","intrusion","ids","ips","firewall","antivirus","siem","patch","sniffer"]]
+];
+function guessCategory(en) {
+  const s = (en || "").toLowerCase();
+  for (const [cat, kws] of CAT_RULES) if (kws.some(k => s.includes(k))) return cat;
+  return "عام";
+}
+
 function addWord(en, ar, cat) {
-  en = norm(en); ar = norm(ar); cat = norm(cat) || "عام";
+  en = norm(en); ar = norm(ar); cat = norm(cat);
+  let swapped = false;
+  if (isArabicText(en) && !isArabicText(ar) && ar) { const tmp = en; en = ar; ar = tmp; swapped = true; }
+  else if (isArabicText(en) && !ar) { ar = en; en = ""; swapped = true; }
+  else if (!en && hasLatinText(ar)) { en = ar; ar = ""; swapped = true; }
+  if (isArabicText(en) && isArabicText(ar)) { toast(t("required"), true); return false; }
   if (!en || !ar) { toast(t("required"), true); return false; }
   if (words.some(w => key(w.en) === key(en))) { toast(tpl("dupTpl", { en }), true); return false; }
+  let autoCat = false;
+  if (!cat) { cat = guessCategory(en); autoCat = true; }
   store.custom.push({ en, ar, cat });
   // إن كانت محذوفة من الافتراضي فأعِدها
   store.hidden = store.hidden.filter(h => h !== key(en));
   saveStore();
   words = buildWords();
   render();
-  toast(tpl("addedTpl", { en, ar }));
+  let msg = tpl("addedTpl", { en, ar });
+  if (swapped) msg = t("autoSwap") + " — " + msg;
+  if (autoCat) msg += " — " + tpl("autoCatTpl", { cat });
+  toast(msg);
   return true;
 }
 
@@ -745,7 +850,7 @@ document.getElementById("editBtn").addEventListener("click", e => {
 
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm(t("confirmReset"))) return;
-  store = { custom: [], hidden: [] };
+  store = { custom: [], hidden: [], order: [], orderMode: "added" };
   saveStore();
   words = buildWords();
   state.search = ""; document.getElementById("searchInput").value = "";
@@ -803,6 +908,212 @@ function toast(msg, isError) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => tEl.classList.remove("show"), 2600);
 }
+
+/* ================= الترتيب: عشوائي / أبجدي / حسب الإضافة / ترتيبي ================= */
+function applyOrder(list) {
+  const mode = store.orderMode || "added";
+  const out = list.slice();
+  if (mode === "shuffle") {
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+  } else if (mode === "alpha") {
+    out.sort((a, b) => a.en.localeCompare(b.en, "en"));
+  } else if (mode === "manual") {
+    const ord = store.order || [];
+    out.sort((a, b) => {
+      const ia = ord.indexOf(key(a.en)), ib = ord.indexOf(key(b.en));
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+  }
+  return out; // added = التسلسل الطبيعي للإضافة
+}
+
+function updateSortUI() {
+  const mode = store.orderMode || "added";
+  document.querySelectorAll(".sort-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.body.classList.toggle("manual-mode", mode === "manual");
+}
+
+document.querySelectorAll(".sort-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    store.orderMode = b.dataset.mode;
+    saveStore();
+    if (store.orderMode === "manual") toast(t("manualOn"));
+    render();
+  });
+});
+
+/* ================= السحب والإفلات (الترتيب الحر) ================= */
+let justDragged = false;
+let drag = null; // {el, k, startX, startY, moved, targetKey}
+
+function commitOrder(draggedKey, targetKey) {
+  const list = applyOrder(words.slice());
+  const from = list.findIndex(w => key(w.en) === draggedKey);
+  if (from === -1) return;
+  const moved = list.splice(from, 1)[0];
+  const to = list.findIndex(w => key(w.en) === targetKey);
+  if (to === -1) return;
+  list.splice(to, 0, moved);
+  store.order = list.map(w => key(w.en));
+  store.orderMode = "manual";
+  saveStore();
+  words = buildWords();
+  render();
+  toast(t("orderSaved"));
+}
+
+grid.addEventListener("pointerdown", e => {
+  if ((store.orderMode || "added") !== "manual") return;
+  if (e.target.closest("button")) return;
+  const card = e.target.closest(".card");
+  if (!card) return;
+  drag = { el: card, k: card.dataset.k, startX: e.clientX, startY: e.clientY, moved: false, targetKey: null };
+});
+
+document.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
+    drag.moved = true;
+    drag.el.classList.add("dragging");
+  }
+  if (e.cancelable) e.preventDefault();
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const card = el && el.closest ? el.closest(".card") : null;
+  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
+  if (card && card !== drag.el) { card.classList.add("drag-over"); drag.targetKey = card.dataset.k; }
+  else drag.targetKey = null;
+}, { passive: false });
+
+document.addEventListener("pointerup", () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.el.classList.remove("dragging");
+  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
+  if (d.moved) {
+    justDragged = true;
+    setTimeout(() => { justDragged = false; }, 80);
+    if (d.targetKey) commitOrder(d.k, d.targetKey);
+  }
+});
+
+document.addEventListener("pointercancel", () => {
+  if (!drag) return;
+  drag.el.classList.remove("dragging");
+  document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
+  drag = null;
+});
+
+/* ================= الشبكة المتحركة خلف الجزء العلوي ================= */
+(function netBg() {
+  const cv = document.getElementById("netCanvas");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const LINK = 150 * DPR;          // أقصى مسافة لرسم خيط بين عقدتين
+  const COLORS = ["34,211,238", "167,139,250", "52,211,153"]; // سيان / بنفسجي / أخضر
+  let W = 0, H = 0, nodes = [], packets = [], rafId = null;
+
+  function init() {
+    W = cv.width = Math.floor(cv.clientWidth * DPR);
+    H = cv.height = Math.floor(cv.clientHeight * DPR);
+    const n = Math.min(44, Math.max(14, Math.round(cv.clientWidth / 30)));
+    nodes = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .38 * DPR,
+      vy: (Math.random() - .5) * .38 * DPR,
+      r: (Math.random() * 1.9 + 1.2) * DPR,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+    packets = [];
+    for (let i = 0; i < 5; i++) spawnPacket();
+  }
+
+  // باكت يمشي على المسار بين عقدتين — زي تتبع الحزم في الشبكة
+  function spawnPacket(fromNode) {
+    if (nodes.length < 2) return;
+    const a = fromNode || nodes[Math.floor(Math.random() * nodes.length)];
+    let best = null, bestD = Infinity;
+    nodes.forEach(nd => {
+      if (nd === a) return;
+      const d = Math.hypot(nd.x - a.x, nd.y - a.y);
+      if (d < LINK && d < bestD) { best = nd; bestD = d; }
+    });
+    if (!best) return;
+    packets.push({ a, b: best, t: 0, speed: (Math.random() * .5 + .9) / DPR });
+  }
+
+  function step() {
+    nodes.forEach(nd => {
+      nd.x += nd.vx; nd.y += nd.vy;
+      if (nd.x < 0 || nd.x > W) nd.vx *= -1;
+      if (nd.y < 0 || nd.y > H) nd.vy *= -1;
+      nd.x = Math.max(0, Math.min(W, nd.x));
+      nd.y = Math.max(0, Math.min(H, nd.y));
+    });
+    packets = packets.filter(p => p.a && p.b);
+    packets.forEach(p => {
+      p.t += p.speed / 60;
+      if (p.t >= 1) { const from = p.b; p.done = true; if (packets.length < 12) spawnPacket(from); }
+    });
+    packets = packets.filter(p => !p.done);
+    if (packets.length < 4 && Math.random() < .02) spawnPacket();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // الخيوط بين العقد القريبة
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > LINK) continue;
+        const alpha = (1 - d / LINK) * .22;
+        ctx.strokeStyle = "rgba(" + a.c + "," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = 1 * DPR;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    // العقد
+    nodes.forEach(nd => {
+      ctx.fillStyle = "rgba(" + nd.c + ",.55)";
+      ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r, 0, 6.2832); ctx.fill();
+    });
+    // الباكتس الممشية على المسارات
+    packets.forEach(p => {
+      const x = p.a.x + (p.b.x - p.a.x) * p.t;
+      const y = p.a.y + (p.b.y - p.a.y) * p.t;
+      ctx.fillStyle = "rgba(232,238,252,.95)";
+      ctx.beginPath(); ctx.arc(x, y, 2.4 * DPR, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(34,211,238,.25)";
+      ctx.beginPath(); ctx.arc(x, y, 6 * DPR, 0, 6.2832); ctx.fill();
+    });
+  }
+
+  function loop() { step(); draw(); rafId = requestAnimationFrame(loop); }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { init(); if (reduced) draw(); }, 200);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (rafId) cancelAnimationFrame(rafId); rafId = null; }
+    else if (!rafId && !reduced) loop();
+  });
+
+  init();
+  if (reduced) draw();  // إطار ثابت فقط لمن يفضّل تقليل الحركة
+  else loop();
+})();
 
 /* تشغيل أولي */
 applyLang();
