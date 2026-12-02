@@ -1227,6 +1227,7 @@ function makeCard(w) {
 
 function render() {
   const list = applyOrder(filtered());
+  lastRendered = list.map(w => key(w.en)); // الترتيب المعروض فعليًا — أساس حفظ الترتيب اليدوي عند السحب
   grid.replaceChildren();
   list.forEach(w => grid.append(makeCard(w)));
   emptyBox.textContent = t("empty");
@@ -1648,10 +1649,23 @@ function toast(msg, isError) {
 
 /* ================= الترتيب: عشوائي / أبجدي / حسب الإضافة / ترتيبي =================
    الافتراضي (shuffle): ترتيب البطاقات عشوائي ويتجدد مع كل فتح أو تحديث للصفحة.
-   لكن إضافات المستخدم تظهر دائمًا في أول القائمة (الأحدث أولًا) فوق البقية. */
+   كلمات المستخدم تظهر أولًا في كل الأوضاع ما عدا (ترتيبي): هناك التزام تام
+   بترتيب المستخدم المحفوظ كما سحبها بالضبط — والكلمة الجديدة غير المحفوظة تظهر أولًا. */
 const userKeys = () => new Set(store.custom.map(w => key(w.en)));
 function applyOrder(list) {
   const mode = store.orderMode || "shuffle";
+  if (mode === "manual") {
+    const ord = store.order || [];
+    const all = list.slice();
+    all.sort((a, b) => {
+      const ia = ord.indexOf(key(a.en)), ib = ord.indexOf(key(b.en));
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return -1; // كلمة جديدة غير موجودة في الترتيب المحفوظ → البداية
+      if (ib === -1) return 1;
+      return ia - ib;
+    });
+    return all;
+  }
   const uk = userKeys();
   // كلمات المستخدم دائمًا في المقدمة (حسب ترتيب إضافتها)، والباقي حسب الوضع المختار
   const mine = list.filter(w => uk.has(key(w.en)));
@@ -1664,15 +1678,6 @@ function applyOrder(list) {
     }
   } else if (mode === "alpha") {
     out.sort((a, b) => a.en.localeCompare(b.en, "en"));
-  } else if (mode === "manual") {
-    const ord = store.order || [];
-    out.sort((a, b) => {
-      const ia = ord.indexOf(key(a.en)), ib = ord.indexOf(key(b.en));
-      if (ia === -1 && ib === -1) return 0;
-      if (ia === -1) return -1; // كلمة جديدة غير موجودة في الترتيب المحفوظ → البداية
-      if (ib === -1) return 1;
-      return ia - ib;
-    });
   }
   return mine.concat(out); // added = إضافاتك في الأول ثم الافتراضي
 }
@@ -1762,12 +1767,18 @@ function endDragVisual(d) {
 }
 
 // حفظ الترتيب الجديد من ترتيب الـ DOM الحالي (يدعم الفلترة النشطة)
+// الأساس = الترتيب المعروض فعليًا في آخر render (lastRendered) وليس إعادة خلط جديدة،
+// وإلا انكسر السحب في الوضع العشوائي: البطاقات ترجع لأماكن غير مقصودة
+let lastRendered = [];
 function commitFromDOM() {
   const domKeys = [...grid.children]
     .filter(el => el.classList.contains("card"))
     .map(c => c.dataset.k);
   if (!domKeys.length) return;
-  const full = applyOrder(words.slice()).map(w => key(w.en));
+  // كل الكلمات مرتبة حسب آخر عرض: الظاهرة بمواضعها، وغير الظاهرة (فلترة نشطة) تحتفظ بترتيبها النسبي في النهاية
+  const pos = new Map(lastRendered.map((k, i) => [k, i]));
+  const full = words.map(w => key(w.en)).sort((a, b) =>
+    (pos.has(a) ? pos.get(a) : 1e9) - (pos.has(b) ? pos.get(b) : 1e9));
   const domSet = new Set(domKeys);
   let di = 0;
   const merged = full.map(k => domSet.has(k) ? domKeys[di++] : k);
