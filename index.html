@@ -3,17 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: مرّر لتسمع اللفظ الإنجليزي، واضغط لترى الترجمة العربية">
+<meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: كل بطاقة لها وش وضهر (إنجليزي/عربي عشوائيًا) تقلبها بالضغط، مع نطق وترجمة وتصنيف تلقائي وأشكال وألوان متعددة">
 <title>CYBERSECURITY VOCABULARY</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1428'/%3E%3Cg stroke='%2322d3ee' stroke-width='2.5' opacity='.85' fill='none'%3E%3Cpath d='M32 14 L14 46 M32 14 L50 46 M14 46 L50 46 M32 33 L32 14 M32 33 L14 46 M32 33 L50 46'/%3E%3C/g%3E%3Ccircle cx='32' cy='14' r='5' fill='%2322d3ee'/%3E%3Ccircle cx='14' cy='46' r='5' fill='%23a78bfa'/%3E%3Ccircle cx='50' cy='46' r='5' fill='%2334d399'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%23e8eefc'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
+    --radius:14px;
+  }
+  /* ===== الثيمات: سايبر داكن / نهار / ماتريكس / محيط / غروب ===== */
+  body[data-theme="cyber"]{
     --bg:#070b16; --panel:#0d1428; --panel2:#131c38; --border:#243158;
-    --cyan:#22d3ee; --purple:#a78bfa; --green:#34d399; --red:#f87171;
-    --text:#e8eefc; --muted:#94a6ca; --radius:14px;
+    --text:#e8eefc; --muted:#94a6ca;
+    --accent:#22d3ee; --accent2:#a78bfa; --red:#f87171;
+    --glow1:rgba(34,211,238,.13); --glow2:rgba(167,139,250,.11);
+    --gridline:rgba(34,211,238,.05);
+    --title:#eaf6ff; --title-glow:0 0 12px rgba(34,211,238,.5), 0 0 34px rgba(34,211,238,.22);
+    --overlay-bg:rgba(4,8,20,.72);
+    --toast-bg:#0b2233; --toast-err:#2b1015;
+    --tip-bg:rgba(19,28,56,.65); --tip-text:#ccd8f2;
+    --fab-bg:linear-gradient(140deg,#0e2a3d,#141d3f); --fab-ico:#ffd54d; --fab-ring:rgba(34,211,238,.5);
+    --btn-grad:linear-gradient(135deg,#0e7490,#2563eb);
+    --ghost-shadow:0 22px 48px rgba(0,0,0,.55);
+    --net-c1:34,211,238; --net-c2:167,139,250; --net-c3:52,211,153;
+    --net-packet:232,238,252; --net-glow:34,211,238;
+  }
+  body[data-theme="day"]{
+    --bg:#eef2f7; --panel:#ffffff; --panel2:#f6f9fc; --border:#d7dfeb;
+    --text:#1a2436; --muted:#5c6c88;
+    --accent:#0891b2; --accent2:#7c3aed; --red:#dc2626;
+    --glow1:rgba(14,165,233,.10); --glow2:rgba(124,58,237,.08);
+    --gridline:rgba(71,85,105,.07);
+    --title:#0f2a43; --title-glow:0 1px 0 rgba(255,255,255,.65);
+    --overlay-bg:rgba(30,41,59,.45);
+    --toast-bg:#ffffff; --toast-err:#fef2f2;
+    --tip-bg:#eef2f7; --tip-text:#334155;
+    --fab-bg:linear-gradient(140deg,#ffffff,#e2e8f0); --fab-ico:#f59e0b; --fab-ring:rgba(245,158,11,.55);
+    --btn-grad:linear-gradient(135deg,#0891b2,#2563eb);
+    --ghost-shadow:0 22px 48px rgba(30,41,59,.35);
+    --net-c1:14,165,233; --net-c2:124,58,237; --net-c3:16,185,129;
+    --net-packet:30,41,59; --net-glow:14,165,233;
+  }
+  body[data-theme="matrix"]{
+    --bg:#040705; --panel:#0a120c; --panel2:#0e1a10; --border:#1d3a24;
+    --text:#d1fae5; --muted:#6fae85;
+    --accent:#22c55e; --accent2:#a3e635; --red:#f87171;
+    --glow1:rgba(34,197,94,.12); --glow2:rgba(163,230,53,.08);
+    --gridline:rgba(34,197,94,.06);
+    --title:#eafff2; --title-glow:0 0 12px rgba(34,197,94,.45), 0 0 34px rgba(34,197,94,.2);
+    --overlay-bg:rgba(2,8,4,.78);
+    --toast-bg:#0c2013; --toast-err:#2b1015;
+    --tip-bg:rgba(14,26,16,.7); --tip-text:#c7ecd2;
+    --fab-bg:linear-gradient(140deg,#0c2013,#0a120c); --fab-ico:#4ade80; --fab-ring:rgba(74,222,128,.5);
+    --btn-grad:linear-gradient(135deg,#15803d,#0f766e);
+    --ghost-shadow:0 22px 48px rgba(0,0,0,.55);
+    --net-c1:34,197,94; --net-c2:163,230,53; --net-c3:16,185,129;
+    --net-packet:234,255,242; --net-glow:34,197,94;
+  }
+  body[data-theme="ocean"]{
+    --bg:#04101f; --panel:#081b30; --panel2:#0c2440; --border:#173a5e;
+    --text:#dbeafe; --muted:#7ea6cf;
+    --accent:#2dd4bf; --accent2:#60a5fa; --red:#f87171;
+    --glow1:rgba(45,212,191,.12); --glow2:rgba(96,165,250,.10);
+    --gridline:rgba(45,212,191,.05);
+    --title:#e0f7ff; --title-glow:0 0 12px rgba(45,212,191,.5), 0 0 34px rgba(45,212,191,.2);
+    --overlay-bg:rgba(2,10,24,.75);
+    --toast-bg:#0a2740; --toast-err:#2b1015;
+    --tip-bg:rgba(12,36,64,.65); --tip-text:#c9ddf2;
+    --fab-bg:linear-gradient(140deg,#0a2740,#081b30); --fab-ico:#5eead4; --fab-ring:rgba(94,234,212,.5);
+    --btn-grad:linear-gradient(135deg,#0d9488,#1d4ed8);
+    --ghost-shadow:0 22px 48px rgba(0,0,0,.55);
+    --net-c1:45,212,191; --net-c2:96,165,250; --net-c3:52,211,153;
+    --net-packet:224,247,255; --net-glow:45,212,191;
+  }
+  body[data-theme="sunset"]{
+    --bg:#160b12; --panel:#221019; --panel2:#2d1622; --border:#45202f;
+    --text:#ffe9e2; --muted:#c08ea0;
+    --accent:#fb923c; --accent2:#f472b6; --red:#f87171;
+    --glow1:rgba(251,146,60,.12); --glow2:rgba(244,114,182,.10);
+    --gridline:rgba(251,146,60,.05);
+    --title:#fff3ea; --title-glow:0 0 12px rgba(251,146,60,.5), 0 0 34px rgba(244,114,182,.22);
+    --overlay-bg:rgba(20,6,14,.75);
+    --toast-bg:#33160f; --toast-err:#2b1015;
+    --tip-bg:rgba(45,22,34,.65); --tip-text:#f2d9d2;
+    --fab-bg:linear-gradient(140deg,#33160f,#221019); --fab-ico:#fdba74; --fab-ring:rgba(253,186,116,.5);
+    --btn-grad:linear-gradient(135deg,#ea580c,#db2777);
+    --ghost-shadow:0 22px 48px rgba(0,0,0,.55);
+    --net-c1:251,146,60; --net-c2:244,114,182; --net-c3:251,191,36;
+    --net-packet:255,243,234; --net-glow:251,146,60;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -21,15 +100,15 @@
     font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
     background:var(--bg); color:var(--text); min-height:100vh;
     background-image:
-      radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.13), transparent 60%),
-      radial-gradient(700px 420px at 0% 110%, rgba(167,139,250,.11), transparent 60%);
+      radial-gradient(900px 500px at 85% -10%, var(--glow1), transparent 60%),
+      radial-gradient(700px 420px at 0% 110%, var(--glow2), transparent 60%);
   }
   /* خلفية شبكية بأسلوب السيبران */
   body::before{
     content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
     background-image:
-      linear-gradient(rgba(34,211,238,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34,211,238,.05) 1px, transparent 1px);
+      linear-gradient(var(--gridline) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gridline) 1px, transparent 1px);
     background-size:44px 44px;
     -webkit-mask-image:radial-gradient(ellipse at 50% 18%, #000 25%, transparent 72%);
     mask-image:radial-gradient(ellipse at 50% 18%, #000 25%, transparent 72%);
@@ -40,6 +119,8 @@
   header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .logo-wrap{width:58px;height:58px;flex:0 0 58px;animation:pulse 3.2s ease-in-out infinite}
   .logo-svg{width:100%;height:100%}
+  .logo-svg #lg stop:first-child{stop-color:var(--accent)}
+  .logo-svg #lg stop:last-child{stop-color:var(--accent2)}
   .logo-svg .hub{
     transform-box:fill-box;transform-origin:center;
     animation:hub 2.6s ease-in-out infinite;
@@ -49,8 +130,8 @@
     50%{transform:scale(1.4);opacity:1}
   }
   @keyframes pulse{
-    0%,100%{filter:drop-shadow(0 0 5px rgba(34,211,238,.3))}
-    50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.75))}
+    0%,100%{filter:drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 30%, transparent))}
+    50%{filter:drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 75%, transparent))}
   }
 
   /* ===== الشبكة المتحركة خلف الجزء العلوي ===== */
@@ -64,17 +145,17 @@
   .title-box{flex:1 1 260px;min-width:0}
   .site-title{
     direction:ltr;text-align:start;font-size:clamp(1.15rem,3.6vw,1.95rem);
-    font-weight:800;letter-spacing:1.5px;color:#eaf6ff;
-    text-shadow:0 0 12px rgba(34,211,238,.5), 0 0 34px rgba(34,211,238,.22);
+    font-weight:800;letter-spacing:1.5px;color:var(--title);
+    text-shadow:var(--title-glow);
   }
-  .site-title span{color:var(--cyan);text-shadow:0 0 16px rgba(34,211,238,.95)}
+  .site-title span{color:var(--accent);text-shadow:0 0 16px color-mix(in srgb, var(--accent) 60%, transparent)}
   .title-box p{color:var(--muted);font-size:clamp(.74rem,2.4vw,.88rem);margin-top:6px;line-height:1.8}
   .stats{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .stat{
     background:var(--panel);border:1px solid var(--border);border-radius:999px;
     padding:7px 14px;font-size:.76rem;color:var(--muted);
   }
-  .stat b{color:var(--cyan);font-size:.9rem}
+  .stat b{color:var(--accent);font-size:.9rem}
   .lang-btn{padding:7px 14px;border-radius:999px;font-size:.78rem;font-family:inherit}
 
   /* ===== شريط التحكم ===== */
@@ -85,19 +166,20 @@
     font-family:inherit;background:var(--panel);border:1px solid var(--border);color:var(--text);
     outline:none;transition:border-color .2s;
   }
-  .search input:focus{border-color:var(--cyan)}
+  .search input:focus{border-color:var(--accent)}
   .search .icon{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
   .btn{
     padding:11px 14px;border-radius:12px;border:1px solid var(--border);cursor:pointer;
     background:var(--panel);color:var(--text);font-size:.84rem;font-family:inherit;
     transition:transform .15s, border-color .2s, background .2s; white-space:nowrap;
   }
-  .btn:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  .btn:hover{transform:translateY(-2px);border-color:var(--accent)}
   .btn.primary{
-    background:linear-gradient(135deg,#0e7490,#2563eb);border-color:#1d4ed8;font-weight:700;
+    background:var(--btn-grad);border-color:color-mix(in srgb, var(--accent) 45%, var(--border));font-weight:700;
   }
   .btn.primary:hover{filter:brightness(1.12)}
   .btn.danger-active{border-color:var(--red);color:var(--red)}
+  .btn:disabled{opacity:.55;cursor:wait}
 
   /* ===== التصنيفات ===== */
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
@@ -106,8 +188,11 @@
     background:var(--panel);border:1px solid var(--border);color:var(--muted);
     transition:all .2s;font-family:inherit;
   }
-  .chip:hover{border-color:var(--cyan);color:var(--text)}
-  .chip.active{background:rgba(34,211,238,.15);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+  .chip:hover{border-color:var(--accent);color:var(--text)}
+  .chip.active{
+    background:color-mix(in srgb, var(--accent) 15%, transparent);
+    border-color:var(--accent);color:var(--accent);font-weight:700;
+  }
 
   /* ===== أزرار الترتيب ===== */
   .sortbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -116,74 +201,90 @@
     background:var(--panel);border:1px solid var(--border);color:var(--muted);
     transition:all .2s;font-family:inherit;
   }
-  .sort-btn:hover{border-color:var(--purple);color:var(--text)}
-  .sort-btn.active{background:rgba(167,139,250,.14);border-color:var(--purple);color:var(--purple);font-weight:700}
+  .sort-btn:hover{border-color:var(--accent2);color:var(--text)}
+  .sort-btn.active{
+    background:color-mix(in srgb, var(--accent2) 14%, transparent);
+    border-color:var(--accent2);color:var(--accent2);font-weight:700;
+  }
 
   /* ===== السحب والإفلات (الترتيب الحر) ===== */
   body.manual-mode .card{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
-  body.manual-mode .grid{outline:2px dashed rgba(167,139,250,.35);outline-offset:8px;border-radius:14px}
+  body.manual-mode .grid{outline:2px dashed color-mix(in srgb, var(--accent2) 35%, transparent);outline-offset:8px;border-radius:14px}
   /* البطاقة المسحوبة تتبع المؤشر */
   .drag-ghost{
     position:fixed;z-index:999;pointer-events:none;opacity:.94;margin:0;
-    box-shadow:0 22px 48px rgba(0,0,0,.55), 0 0 0 2px var(--purple);
+    box-shadow:var(--ghost-shadow), 0 0 0 2px var(--accent2);
     transform:rotate(2.5deg) scale(1.04);
     animation:ghostIn .14s ease-out;
   }
   @keyframes ghostIn{from{transform:rotate(0) scale(1)}to{transform:rotate(2.5deg) scale(1.04)}}
   /* مكان البطاقة الأصلية أثناء السحب */
-  .card.dragging{opacity:.15;outline:2px dashed var(--purple);outline-offset:2px;border-radius:12px}
+  .card.dragging{opacity:.15;outline:2px dashed var(--accent2);outline-offset:2px}
   body.drag-active{user-select:none;-webkit-user-select:none}
   body.drag-active *{cursor:grabbing !important}
-  .btn:disabled{opacity:.55;cursor:wait}
 
-  /* ===== شبكة البطاقات (بطاقات أصغر = كلمات أكثر) ===== */
+  /* ===== شبكة البطاقات الكبيرة الواضحة ===== */
   .grid{
-    display:grid;gap:12px;
-    grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));
   }
-  .card{position:relative;perspective:1100px;aspect-ratio:4/3;min-height:102px;cursor:pointer;outline:none}
-  .card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:12px}
+  /* كارت قلب 3D حقيقي: وش وضهر — الضغط يقلب البطاقة */
+  .card{
+    position:relative;border-radius:16px;outline:none;cursor:pointer;
+    aspect-ratio:4/3;min-height:160px;
+    perspective:1100px;
+    transition:transform .18s, box-shadow .25s;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 30px color-mix(in srgb, var(--cat) 22%, rgba(0,0,0,.35));
+  }
+  .card:focus-visible{outline:2px solid var(--cat);outline-offset:3px}
   .card-inner{
-    position:absolute;inset:0;transform-style:preserve-3d;
-    transition:transform .55s cubic-bezier(.35,.15,.2,1);
+    position:absolute;inset:0;border-radius:inherit;
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.4,.1,.2,1);
   }
   .card.flipped .card-inner{transform:rotateY(180deg)}
   .face{
-    position:absolute;inset:0;border-radius:12px;border:1px solid var(--border);
+    position:absolute;inset:0;border-radius:inherit;
     backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    padding:12px 8px;text-align:center;transition:border-color .25s, box-shadow .25s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+    padding:32px 14px 18px;text-align:center;
+    background:var(--panel);
+    background:linear-gradient(155deg, color-mix(in srgb, var(--cat) 16%, var(--panel2)), var(--panel) 78%);
+    border:1px solid var(--border);
+    border-color:color-mix(in srgb, var(--cat) 38%, var(--border));
+    transition:border-color .25s;
   }
-  .face.front{background:linear-gradient(150deg,var(--panel2),var(--panel))}
-  .face.back{
-    background:linear-gradient(150deg,#0b2b31,#11203e);border-color:#1f5c68;
-    transform:rotateY(180deg);
+  .card:hover .face{border-color:var(--cat)}
+  .face.back{transform:rotateY(180deg)}
+  .word{overflow-wrap:anywhere}
+  .word.en{
+    direction:ltr;letter-spacing:.3px;line-height:1.35;color:var(--text);
+    font-size:clamp(1.18rem,2.6vw,1.62rem);font-weight:800;
   }
-  .card:hover .face{border-color:rgba(34,211,238,.55)}
-  .card:hover .face.front{box-shadow:0 8px 22px rgba(34,211,238,.15)}
-  .badge{
-    position:absolute;top:7px;inset-inline-start:7px;max-width:75%;
-    font-size:.56rem;color:var(--cyan);background:rgba(34,211,238,.09);
-    border:1px solid rgba(34,211,238,.28);border-radius:999px;padding:2px 7px;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  .word.ar{
+    line-height:1.5;
+    color:color-mix(in srgb, var(--cat) 30%, var(--text));
+    font-size:clamp(1.22rem,2.8vw,1.7rem);font-weight:700;
   }
-  .face.back .badge{color:var(--green);background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.3)}
-  .word{font-size:clamp(.78rem,1.6vw,.92rem);font-weight:700;line-height:1.45}
-  .word.en{direction:ltr;letter-spacing:.2px}
-  .word.ar{font-size:clamp(.84rem,1.8vw,1.02rem);color:#c8f6ff}
-  .hint{font-size:.56rem;color:var(--muted)}
   .speak-btn,.del-btn{
-    position:absolute;z-index:3;border:none;cursor:pointer;border-radius:8px;
-    width:25px;height:25px;display:flex;align-items:center;justify-content:center;
-    font-size:.72rem;transition:transform .15s, background .2s;
+    position:absolute;z-index:3;border:none;cursor:pointer;border-radius:9px;
+    width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+    font-size:.85rem;transition:transform .15s, background .2s;
   }
-  .speak-btn{top:6px;inset-inline-end:6px;background:rgba(13,20,40,.85);border:1px solid var(--border)}
-  .speak-btn:hover{background:rgba(34,211,238,.25);transform:scale(1.12)}
+  .speak-btn{
+    top:8px;inset-inline-end:8px;
+    background:color-mix(in srgb, var(--panel) 80%, transparent);
+    border:1px solid color-mix(in srgb, var(--cat) 35%, var(--border));
+  }
+  .speak-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
   .del-btn{
-    bottom:6px;inset-inline-end:6px;background:rgba(60,15,20,.9);
-    border:1px solid #7f2e35;color:var(--red);font-weight:700;display:none;
+    bottom:8px;inset-inline-end:8px;background:color-mix(in srgb, var(--red) 16%, var(--panel));
+    border:1px solid color-mix(in srgb, var(--red) 45%, var(--border));color:var(--red);font-weight:700;display:none;
   }
-  .del-btn:hover{background:rgba(127,46,53,.55);transform:scale(1.12)}
+  .del-btn:hover{background:color-mix(in srgb, var(--red) 30%, var(--panel));transform:scale(1.12)}
   body.edit-mode .del-btn{display:flex}
 
   .empty{
@@ -194,12 +295,12 @@
 
   /* ===== النوافذ المنبثقة ===== */
   .overlay{
-    position:fixed;inset:0;background:rgba(4,8,20,.72);backdrop-filter:blur(4px);
+    position:fixed;inset:0;background:var(--overlay-bg);backdrop-filter:blur(4px);
     display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;
   }
   .modal{
     background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-    width:100%;max-width:460px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+    width:100%;max-width:460px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);
     max-height:88vh;overflow-y:auto;
   }
   .modal h2{font-size:1.1rem;margin-bottom:4px}
@@ -210,7 +311,7 @@
     background:var(--bg);border:1px solid var(--border);color:var(--text);outline:none;
     transition:border-color .2s;
   }
-  .modal input:focus{border-color:var(--cyan)}
+  .modal input:focus{border-color:var(--accent)}
   .modal input[dir="ltr"]{text-align:left}
   .modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
   .modal-actions .btn{flex:1}
@@ -221,22 +322,34 @@
   }
   .close-x:hover{color:var(--red)}
 
+  /* ===== بانل اختيار الشكل والألوان ===== */
+  .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:14px}
+  .theme-opt{
+    cursor:pointer;border:2px solid var(--border);border-radius:12px;padding:10px;
+    background:var(--panel2);text-align:center;transition:transform .15s, border-color .2s;
+    font-family:inherit;color:var(--text);
+  }
+  .theme-opt:hover{transform:translateY(-2px)}
+  .theme-opt.active{border-color:var(--accent)}
+  .theme-swatch{height:46px;border-radius:9px;margin-bottom:8px;background:linear-gradient(135deg,var(--sw1),var(--sw2))}
+  .theme-name{font-size:.8rem;font-weight:700;line-height:1.5}
+
   /* ===== قائمة التعليمات ===== */
   .tips-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:14px}
   .tips-list li{
-    background:rgba(19,28,56,.65);border:1px solid var(--border);border-radius:10px;
-    padding:10px 13px;font-size:.82rem;line-height:1.9;color:#ccd8f2;
+    background:var(--tip-bg);border:1px solid var(--border);border-radius:10px;
+    padding:10px 13px;font-size:.82rem;line-height:1.9;color:var(--tip-text);
   }
 
   /* ===== أيقونة اللمبة العائمة ===== */
   .tips-btn{
     position:fixed;bottom:20px;inset-inline-start:20px;z-index:40;
     width:54px;height:54px;border-radius:50%;cursor:pointer;
-    border:1px solid rgba(34,211,238,.5);
-    background:linear-gradient(140deg,#0e2a3d,#141d3f);
-    color:#ffd54d;font-size:1.45rem;
+    border:1px solid var(--fab-ring);
+    background:var(--fab-bg);
+    color:var(--fab-ico);font-size:1.45rem;
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 0 18px rgba(34,211,238,.3);
+    box-shadow:0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
     animation:pulse 3.2s ease-in-out infinite;transition:transform .15s;
   }
   .tips-btn:hover{transform:scale(1.1)}
@@ -244,12 +357,12 @@
   /* ===== توست ===== */
   #toast{
     position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:#0b2233;border:1px solid var(--cyan);color:var(--text);
+    background:var(--toast-bg);border:1px solid var(--accent);color:var(--text);
     padding:12px 22px;border-radius:12px;font-size:.88rem;z-index:99;opacity:0;
     pointer-events:none;transition:opacity .3s, transform .3s;max-width:90vw;text-align:center;
   }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #toast.error{border-color:var(--red);background:#2b1015}
+  #toast.error{border-color:var(--red);background:var(--toast-err)}
 
   footer{margin-top:36px;color:var(--muted);font-size:.72rem;text-align:center;line-height:1.9}
 
@@ -257,12 +370,14 @@
     .stats{margin-inline-start:0;width:100%}
     .controls{gap:8px}
     .btn{flex:1 1 auto;justify-content:center;padding:10px 12px;font-size:.78rem}
-    .grid{gap:10px}
+    .grid{gap:12px}
+    .card{min-height:150px}
+    .face{padding:30px 12px 16px;gap:8px}
     .tips-btn{width:48px;height:48px;font-size:1.25rem;bottom:16px;inset-inline-start:16px}
   }
 </style>
 </head>
-<body>
+<body data-theme="cyber">
 <canvas id="netCanvas" aria-hidden="true"></canvas>
 <div class="container">
 
@@ -306,6 +421,9 @@
       <span class="icon">🔍</span>
     </div>
     <button class="btn primary" id="addBtn" data-i18n="add" data-i18n-title="addTitle"></button>
+    <button class="btn" id="themeBtn" data-i18n-title="themeTitle">
+      <span aria-hidden="true">🎨</span> <span data-i18n="themeBtn"></span>
+    </button>
     <button class="btn" id="exportBtn" data-i18n="export" data-i18n-title="exportTitle"></button>
     <button class="btn" id="importBtn" data-i18n="import" data-i18n-title="importTitle"></button>
     <button class="btn" id="editBtn" data-i18n="del" data-i18n-title="delTitleBtn"></button>
@@ -363,6 +481,20 @@
     <div class="modal-actions">
       <button type="button" class="btn primary" id="tipsOk" data-i18n="tipsOk"></button>
     </div>
+  </div>
+</div>
+
+<!-- نافذة اختيار الشكل والألوان -->
+<div class="overlay hidden" id="themeOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="themeTitleH">
+    <div class="modal-head">
+      <div>
+        <h2 id="themeTitleH" data-i18n="themeTitle"></h2>
+        <p class="sub" data-i18n="themeSub"></p>
+      </div>
+      <button type="button" class="close-x" id="closeTheme" aria-label="✕">✕</button>
+    </div>
+    <div class="theme-grid" id="themeGrid"></div>
   </div>
 </div>
 
@@ -431,7 +563,7 @@ let DEFAULT_WORDS = [
 const I18N = {
   ar: {
     dir: "rtl", htmlLang: "ar",
-    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — مرّر على البطاقة لتسمع اللفظ الإنجليزي، واضغط عليها لترى الترجمة العربية",
+    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — لكل بطاقة وش وضهر: وش مرة إنجليزي ومرة عربي عشوائيًا، واضغط عليها ليقلب للترجمة",
     searchPh: "ابحث بالإنجليزية أو العربية...",
     add: "➕ إضافة كلمة", export: "📤 تصدير", import: "📥 استيراد",
     del: "✏️ حذف", delEnd: "✅ إنهاء الحذف", reset: "♻️ استعادة",
@@ -439,18 +571,19 @@ const I18N = {
     addTitle: "إضافة كلمة جديدة", exportTitle: "حفظ كل الكلمات في ملف JSON",
     importTitle: "استيراد كلمات من ملف JSON", delTitleBtn: "إظهار زر الحذف على البطاقات",
     resetTitle: "حذف الإضافات واستعادة الكلمات الافتراضية",
+    themeBtn: "الشكل والألوان", themeTitle: "🎨 اختر شكل الموقع",
+    themeSub: "خمسة تصميمات بألوان مختلفة — وضع نهار ووضع ليل — واختيارك يُحفظ تلقائيًا",
+    themeSaved: "🎨 تم تطبيق الشكل: {n}",
     tipsBtnTitle: "التعليمات والملاحظات",
     statsWords: "الكلمات", statsCats: "التصنيفات", all: "الكل",
-    hintFront: "🔊 مرّر للنطق • اضغط للقلب", hintBack: "اضغط للعودة",
-    speakTitle: "انطق الكلمة", delTitle: "حذف الكلمة",
-    cardAria: " — اضغط لعرض الترجمة", speakAria: "انطق ",
+    speakTitle: "انطق الكلمة", delTitle: "حذف الكلمة", speakAria: "انطق ",
     empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
     modalTitle: "➕ إضافة كلمة جديدة",
-    modalSub: "ستُضاف فورًا إلى البطاقات وتُحفظ تلقائيًا في متصفحك.",
+    modalSub: "ستُضاف فورًا في بداية القائمة وتُحفظ تلقائيًا في متصفحك.",
     fEn: "الكلمة بالإنجليزية", fAr: "الترجمة العربية (تُترجم تلقائيًا لو تركتها فارغة)", fCat: "التصنيف (اختياري — يُحدد تلقائيًا)",
     phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
     save: "💾 حفظ الكلمة", cancel: "إلغاء",
-    addedTpl: "✅ أُضيفت: {en} = {ar}",
+    addedTpl: "✅ أُضيفت في البداية: {en} = {ar}",
     dupTpl: "⚠️ هذه الكلمة موجودة بالفعل: {en}",
     required: "⚠️ يجب إدخال الكلمة بالإنجليزية والترجمة العربية",
     deletedTpl: "🗑️ حُذفت: {en}",
@@ -467,7 +600,7 @@ const I18N = {
     sortShuffle: "🎲 عشوائي", sortAlpha: "🔤 أبجدي", sortAdded: "🕒 حسب الإضافة", sortManual: "✋ ترتيبي",
     sortShuffleTitle: "خلط ترتيب البطاقات عشوائيًا",
     sortAlphaTitle: "ترتيب البطاقات أبجديًا (A–Z)",
-    sortAddedTitle: "الترتيب حسب تسلسل الإضافة (الافتراضي أولاً ثم إضافاتك)",
+    sortAddedTitle: "الترتيب حسب الإضافة (إضافاتك في الأول ثم الافتراضية)",
     sortManualTitle: "ترتيبي: اسحب البطاقات لترتيبها كما تحب — يُحفظ تلقائيًا",
     manualOn: "✋ اسحب أي بطاقة إلى مكانها الجديد — الترتيب يُحفظ تلقائيًا",
     orderSaved: "✅ تم حفظ ترتيبك",
@@ -479,20 +612,20 @@ const I18N = {
     tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
     tips: [
-      "🔊 مرّر الماوس على أي بطاقة لتسمع نطق الكلمة بالإنجليزية، واضغط عليها لتنقلب وتظهر الترجمة العربية.",
-      "📱 على الجوال: الضغطة على البطاقة تنطق الكلمة وتقلبها في نفس الوقت، وزر Enter من الكيبورد يعمل كذلك.",
-      "🔎 استخدم شريط البحث للبحث بالإنجليزية أو العربية، وأزرار التصنيفات للفلترة.",
-      "➕ أضف كلماتك الخاصة من نموذج الإضافة — تُحفظ تلقائيًا في متصفحك ولا تُفقد عند إعادة التحميل.",
+      "🃏 كل بطاقة لها وجهان: الوش مرة الكلمة الإنجليزية ومرة المعنى العربي (عشوائيًا لكل بطاقة) — اضغط على البطاقة ليقلب للوجه الخلفي وتشوف الترجمة، وزر 🔊 ينطق الكلمة بالإنجليزية. الأوجه تتغير عشوائيًا مع كل فتح أو تحديث للصفحة لتدريب حفظك في الاتجاهين.",
+      "🔊 مرّر الماوس على البطاقة أو اضغط عليها (أو زر 🔊) لسماع نطق الكلمة بالإنجليزية.",
+      "🎨 اضغط زر (الشكل والألوان) لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
+      "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
+      "➕ أي كلمة تضيفها تظهر فورًا في بداية القائمة، وتُترجم وتُصنَّف تلقائيًا (الترجمة تحتاج إنترنت).",
+      "✋ زر (ترتيبي): اسحب أي بطاقة لمكانها — البطاقة تتبع يدك والباقي يتزحزح لحظيًا، والترتيب يُحفظ تلقائيًا. وهناك أيضًا: عشوائي / أبجدي / حسب الإضافة.",
+      "🔎 بحث فوري بالعربية والإنجليزية + فلترة بالتصنيفات من أزرار أعلى البطاقات.",
       "📤📥 لنقل كلماتك إلى جهاز أو متصفح آخر: صدّرها في ملف JSON ثم استوردها هناك.",
-      "⚠️ لو لم يصدر الصوت عند المرور بالماوس، اضغط في أي مكان بالصفحة مرة واحدة لتفعيل الصوت (سياسة المتصفحات).",
-      "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة دون أي تخريب.",
-      "🎲 اضغط زر (ترتيبي) ✋ ثم اسحب أي بطاقة إلى مكانها الجديد لترتيبها بمزاجك — ترتيبك يُحفظ تلقائيًا. وهناك أيضًا: عشوائي / أبجدي / حسب الإضافة.",
-      "🧠 عند إضافة كلمة: اكتب الإنجليزية فقط والعربية تُترجم تلقائيًا (والعكس)، ويكتشف الموقع اللغة تلقائيًا حتى لو كتبتها في الخانة المعاكسة، ويحدد التصنيف تلقائيًا لو تركته فارغًا (الترجمة تحتاج إنترنت)."
+      "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة."
     ]
   },
   en: {
     dir: "ltr", htmlLang: "en",
-    subtitle: "Interactive flashcards for learning cybersecurity terms — hover a card to hear the English pronunciation, click it to flip and see the Arabic translation",
+    subtitle: "Interactive flashcards for learning cybersecurity terms — each card has two faces: a random front (English or Arabic) that flips on click",
     searchPh: "Search in English or Arabic...",
     add: "➕ Add Word", export: "📤 Export", import: "📥 Import",
     del: "✏️ Delete", delEnd: "✅ Done", reset: "♻️ Reset",
@@ -500,18 +633,19 @@ const I18N = {
     addTitle: "Add a new word", exportTitle: "Save all words to a JSON file",
     importTitle: "Import words from a JSON file", delTitleBtn: "Show the delete button on cards",
     resetTitle: "Remove additions and restore the default words",
+    themeBtn: "Theme & colors", themeTitle: "🎨 Pick a theme",
+    themeSub: "Five designs with different colors — light day mode and dark modes — your choice is saved automatically",
+    themeSaved: "🎨 Theme applied: {n}",
     tipsBtnTitle: "Instructions & tips",
     statsWords: "Words", statsCats: "Categories", all: "All",
-    hintFront: "🔊 Hover to hear • Click to flip", hintBack: "Click to flip back",
-    speakTitle: "Pronounce the word", delTitle: "Delete the word",
-    cardAria: " — press to see the translation", speakAria: "Pronounce ",
+    speakTitle: "Pronounce the word", delTitle: "Delete the word", speakAria: "Pronounce ",
     empty: "😕 No matching results — try another word or add a new one.",
     modalTitle: "➕ Add New Word",
-    modalSub: "It will be added instantly and saved automatically in your browser.",
+    modalSub: "It will appear at the top of the list instantly and save automatically in your browser.",
     fEn: "English word", fAr: "Arabic translation (auto-translated if left empty)", fCat: "Category (optional — auto-detected)",
     phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
     save: "💾 Save Word", cancel: "Cancel",
-    addedTpl: "✅ Added: {en} = {ar}",
+    addedTpl: "✅ Added at the top: {en} = {ar}",
     dupTpl: "⚠️ This word already exists: {en}",
     required: "⚠️ Please enter both the English word and the Arabic translation",
     deletedTpl: "🗑️ Deleted: {en}",
@@ -528,7 +662,7 @@ const I18N = {
     sortShuffle: "🎲 Shuffle", sortAlpha: "🔤 A–Z", sortAdded: "🕒 By added", sortManual: "✋ My order",
     sortShuffleTitle: "Shuffle the cards randomly",
     sortAlphaTitle: "Sort the cards alphabetically (A–Z)",
-    sortAddedTitle: "Order by when they were added (defaults first, then yours)",
+    sortAddedTitle: "Order by addition (your words first, then defaults)",
     sortManualTitle: "My order: drag the cards to arrange them — saved automatically",
     manualOn: "✋ Drag any card to its new place — your order is saved automatically",
     orderSaved: "✅ Your order has been saved",
@@ -540,15 +674,15 @@ const I18N = {
     tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
     footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
     tips: [
-      "🔊 Hover any card to hear the English pronunciation, and click it to flip and see the Arabic translation.",
-      "📱 On mobile: tapping a card pronounces and flips it at once; the Enter key works too.",
-      "🔎 Use the search bar for English or Arabic search, and the category buttons to filter.",
-      "➕ Add your own words from the add form — they are saved automatically in your browser and survive reloads.",
+      "🃏 Every card has two faces: the front is randomly the English term or its Arabic meaning — click the card to flip it over and see the translation, and the 🔊 button pronounces the English word. Faces are reshuffled on every page load to train your memory in both directions.",
+      "🔊 Hover a card with your mouse, tap it, or use its 🔊 button to hear the English pronunciation.",
+      "🎨 Press (Theme & colors) to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
+      "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
+      "➕ Any word you add appears instantly at the top of the list, auto-translated and auto-categorized (translation needs internet).",
+      "✋ (My order): drag any card to its place — the card follows your hand while the others shift aside, and the order is saved. Also available: Shuffle / A–Z / By added.",
+      "🔎 Instant search in Arabic and English + category filter buttons above the cards.",
       "📤📥 To move your words to another device or browser: export them as a JSON file, then import it there.",
-      "⚠️ If no sound plays on hover, click anywhere on the page once to unlock audio (browser policy).",
-      "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list.",
-      "🎲 Press (My order) ✋ then drag any card to its new place to arrange them your way — your order is saved automatically. Also available: Shuffle / A–Z / By added.",
-      "🧠 When adding a word: the site auto-detects Arabic or English even if you typed it in the opposite field, translates the missing side automatically (needs internet), and guesses the category if you leave it empty."
+      "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list."
     ]
   }
 };
@@ -562,6 +696,50 @@ try {
 const t = k => I18N[LANG][k];
 const tpl = (k, p) => t(k).replace(/\{(\w+)\}/g, (m, x) => (p && p[x] != null) ? p[x] : m);
 
+/* ================= الثيمات: الشكل والألوان ================= */
+const THEME_KEY = "cyberVocabTheme";
+const THEMES = [
+  { id: "cyber",  ar: "سايبر داكن",  en: "Cyber Dark",  sw1: "#0d1428", sw2: "#22d3ee" },
+  { id: "day",    ar: "نهار فاتح",   en: "Day Light",   sw1: "#ffffff", sw2: "#38bdf8" },
+  { id: "matrix", ar: "ماتريكس",     en: "Matrix",      sw1: "#040705", sw2: "#22c55e" },
+  { id: "ocean",  ar: "المحيط",      en: "Ocean",       sw1: "#04101f", sw2: "#2dd4bf" },
+  { id: "sunset", ar: "غروب دافئ",   en: "Warm Sunset", sw1: "#221019", sw2: "#fb923c" }
+];
+let THEME = "cyber";
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (THEMES.some(x => x.id === savedTheme)) THEME = savedTheme;
+} catch (e) { /* التخزين غير متاح */ }
+
+function renderThemeGrid() {
+  const g = document.getElementById("themeGrid");
+  if (!g) return;
+  g.replaceChildren();
+  THEMES.forEach(th => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "theme-opt" + (th.id === THEME ? " active" : "");
+    b.style.setProperty("--sw1", th.sw1);
+    b.style.setProperty("--sw2", th.sw2);
+    const sw = document.createElement("div"); sw.className = "theme-swatch";
+    const nm = document.createElement("div"); nm.className = "theme-name";
+    nm.textContent = LANG === "en" ? th.en : th.ar;
+    b.append(sw, nm);
+    b.addEventListener("click", () => applyTheme(th.id));
+    g.append(b);
+  });
+}
+
+function applyTheme(id, silent) {
+  const th = THEMES.find(x => x.id === id) || THEMES[0];
+  THEME = th.id;
+  document.body.dataset.theme = th.id;
+  try { localStorage.setItem(THEME_KEY, th.id); } catch (e) { /* التخزين غير متاح */ }
+  document.dispatchEvent(new CustomEvent("themechange"));
+  renderThemeGrid();
+  if (!silent) toast(tpl("themeSaved", { n: LANG === "en" ? th.en : th.ar }));
+}
+
 function applyLang() {
   const L = I18N[LANG];
   document.documentElement.dir = L.dir;
@@ -571,6 +749,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = L[el.dataset.i18nTitle]; });
   const eb = document.getElementById("editBtn");
   if (document.body.classList.contains("edit-mode")) eb.textContent = t("delEnd");
+  renderThemeGrid();
   renderTips();
   render();
 }
@@ -587,6 +766,19 @@ const CAT_ICONS = {
   "تشفير ومصادقة": "🔐", "اختراق وأدوات": "💻"
 };
 const iconFor = c => CAT_ICONS[c] || "🗂️";
+
+/* لون كل تصنيف — يُستخدم لتلوين البطاقة (بطاقة بلون مختلف لكل تصنيف) */
+const CAT_COLORS = {
+  "عام": "#38bdf8", "برمجيات خبيثة": "#c084fc", "هجمات": "#f87171",
+  "تشفير ومصادقة": "#34d399", "اختراق وأدوات": "#fbbf24"
+};
+function catColor(cat) {
+  if (CAT_COLORS[cat]) return CAT_COLORS[cat];
+  // تصنيف مخصص من المستخدم → لون ثابت مشتق من اسمه
+  let h = 0;
+  for (let i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) % 360;
+  return "hsl(" + h + ",70%,62%)";
+}
 
 /* ================= الحالة والتخزين ================= */
 const STORAGE_KEY = "cyberFlashcards_v1";
@@ -617,7 +809,7 @@ function saveStore() {
 const norm = s => (s || "").toString().trim();
 const key = s => norm(s).toLowerCase();
 
-// دمج الافتراضي + إضافات المستخدم (بدون تكرار، مع استثناء المحذوفات الافتراضية)
+// دمج إضافات المستخدم (في الأول — الأحدث أولًا) ثم الافتراضي، بدون تكرار
 function buildWords() {
   const out = [];
   const seen = new Set();
@@ -627,8 +819,8 @@ function buildWords() {
     seen.add(k);
     out.push({ en: norm(w.en), ar: norm(w.ar), cat: norm(w.cat) || "عام" });
   };
-  DEFAULT_WORDS.filter(w => !store.hidden.includes(key(w.en))).forEach(push);
   store.custom.forEach(push);
+  DEFAULT_WORDS.filter(w => !store.hidden.includes(key(w.en))).forEach(push);
   return out;
 }
 let words = buildWords();
@@ -661,39 +853,45 @@ function filtered() {
   );
 }
 
+/* بطاقة قلب حقيقية (وش وضهر): وش البطاقة مرة الإنجليزية ومرة العربية عشوائيًا —
+   الضغط على البطاقة يقلبها للوجه الخلفي (الترجمة)، وزر 🔊 فقط هو اللي ينطق */
+
+/* قرعة عشوائية لوش كل بطاقة (50/50): الإنجليزية في الوش أو العربية في الوش —
+   القرعة ثابتة لكل بطاقة خلال الجلسة (البحث والفلترة والسحب ما تقلبهاش)
+   وتتجدد مع كل فتح أو تحديث للصفحة لتدريب الحفظ في الاتجاهين */
+const faceRoll = new Map();
+const arOnTop = k => {
+  if (!faceRoll.has(k)) faceRoll.set(k, Math.random() < 0.5);
+  return faceRoll.get(k);
+};
+
 function makeCard(w) {
   const isDefault = DEFAULT_WORDS.some(d => key(d.en) === key(w.en));
   const card = document.createElement("div");
   card.className = "card";
   card.dataset.k = key(w.en);
+  card.dataset.face = arOnTop(key(w.en)) ? "ar-front" : "en-front";
+  card.style.setProperty("--cat", catColor(w.cat));
   card.tabIndex = 0;
   card.setAttribute("role", "button");
-  card.setAttribute("aria-label", w.en + t("cardAria"));
+  card.setAttribute("aria-label", w.en + " = " + w.ar);
 
-  const inner = document.createElement("div");
-  inner.className = "card-inner";
+  const inner = document.createElement("div"); inner.className = "card-inner";
+  const front = document.createElement("div"); front.className = "face front";
+  const back = document.createElement("div"); back.className = "face back";
 
-  const front = document.createElement("div");
-  front.className = "face front";
-  const b1 = document.createElement("span"); b1.className = "badge";
-  b1.textContent = iconFor(w.cat) + " " + w.cat;
   const wordEn = document.createElement("div"); wordEn.className = "word en"; wordEn.lang = "en";
   wordEn.textContent = w.en;
-  const h1 = document.createElement("div"); h1.className = "hint"; h1.textContent = t("hintFront");
-  front.append(b1, wordEn, h1);
-
-  const back = document.createElement("div");
-  back.className = "face back";
-  const b2 = document.createElement("span"); b2.className = "badge"; b2.textContent = w.en;
   const wordAr = document.createElement("div"); wordAr.className = "word ar";
   wordAr.textContent = w.ar;
-  const h2 = document.createElement("div"); h2.className = "hint"; h2.textContent = t("hintBack");
-  back.append(b2, wordAr, h2);
 
+  // الوجه العشوائي: حسب قرعة هذه البطاقة — الوش لغة والضهر الترجمة
+  if (card.dataset.face === "ar-front") { front.append(wordAr); back.append(wordEn); }
+  else { front.append(wordEn); back.append(wordAr); }
   inner.append(front, back);
   card.append(inner);
 
-  // زر النطق اليدوي
+  // زر النطق: هو الوحيد اللي ينطق الكلمة بالإنجليزية (الضغط عليه ما يقلبش البطاقة)
   const sp = document.createElement("button");
   sp.className = "speak-btn"; sp.textContent = "🔊";
   sp.title = t("speakTitle"); sp.setAttribute("aria-label", t("speakAria") + w.en);
@@ -707,20 +905,10 @@ function makeCard(w) {
   del.addEventListener("click", e => { e.stopPropagation(); removeWord(w, isDefault); });
   card.append(del);
 
-  // مرور الماوس → نطق مرة واحدة واحدة فقط لكل دخول (لا يتكرر)
-  let hovered = false;
-  card.addEventListener("mouseenter", () => { if (!hovered) { hovered = true; speak(w.en); } });
-  card.addEventListener("mouseleave", () => { hovered = false; });
-  // الضغط → قلب + نطق (يشمل اللمس على الجوال) — ما لم تكن نقرة نهاية سحب
-  card.addEventListener("click", () => {
-    if (justDragged) return;
-    card.classList.toggle("flipped"); speak(w.en);
-  });
+  // الضغط على البطاقة → قلب للوجه الخلفي (يشمل اللمس) — ما لم تكن نقرة نهاية سحب
+  card.addEventListener("click", () => { if (!justDragged) card.classList.toggle("flipped"); });
   card.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      card.classList.toggle("flipped"); speak(w.en);
-    }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.classList.toggle("flipped"); }
   });
   return card;
 }
@@ -844,7 +1032,7 @@ async function addWord(en, ar, cat) {
   if (words.some(w => key(w.en) === key(en))) { toast(tpl("dupTpl", { en }), true); return false; }
   let autoCat = false;
   if (!cat) { cat = guessCategory(en, ar); autoCat = true; }
-  store.custom.push({ en, ar, cat });
+  store.custom.unshift({ en, ar, cat }); // الإضافة الجديدة في بداية القائمة
   // إن كانت محذوفة من الافتراضي فأعِدها
   store.hidden = store.hidden.filter(h => h !== key(en));
   saveStore();
@@ -896,6 +1084,15 @@ document.getElementById("addForm").addEventListener("submit", async e => {
   } finally { btn.disabled = false; }
 });
 
+/* ================= نافذة اختيار الشكل والألوان ================= */
+const themeOverlay = document.getElementById("themeOverlay");
+document.getElementById("themeBtn").addEventListener("click", () => {
+  renderThemeGrid();
+  themeOverlay.classList.remove("hidden");
+});
+document.getElementById("closeTheme").addEventListener("click", () => themeOverlay.classList.add("hidden"));
+themeOverlay.addEventListener("click", e => { if (e.target === themeOverlay) themeOverlay.classList.add("hidden"); });
+
 /* ================= نافذة التعليمات (أيقونة اللمبة) ================= */
 function renderTips() {
   const ul = document.getElementById("tipsList");
@@ -913,7 +1110,9 @@ document.getElementById("tipsBtn").addEventListener("click", () => {
 document.getElementById("closeTips").addEventListener("click", () => tipsOverlay.classList.add("hidden"));
 document.getElementById("tipsOk").addEventListener("click", () => tipsOverlay.classList.add("hidden"));
 tipsOverlay.addEventListener("click", e => { if (e.target === tipsOverlay) tipsOverlay.classList.add("hidden"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); tipsOverlay.classList.add("hidden"); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeModal(); tipsOverlay.classList.add("hidden"); themeOverlay.classList.add("hidden"); }
+});
 
 /* ================= بحث / أوضاع ================= */
 document.getElementById("searchInput").addEventListener("input", e => {
@@ -961,17 +1160,23 @@ fileInput.addEventListener("change", e => {
       const data = JSON.parse(r.result);
       const arr = Array.isArray(data) ? data : (Array.isArray(data.words) ? data.words : null);
       if (!arr) throw new Error("bad");
-      let added = 0;
+      const imported = [];
       arr.forEach(item => {
         if (item && typeof item.en === "string" && typeof item.ar === "string") {
-          if (!words.some(w => key(w.en) === key(item.en))) {
-            store.custom.push({ en: norm(item.en), ar: norm(item.ar), cat: norm(item.cat) || "عام" });
-            added++;
+          if (!words.some(w => key(w.en) === key(item.en)) &&
+              !imported.some(w => key(w.en) === key(item.en))) {
+            imported.push({ en: norm(item.en), ar: norm(item.ar), cat: norm(item.cat) || "عام" });
           }
         }
       });
-      saveStore(); words = buildWords(); render();
-      toast(added > 0 ? tpl("importedTpl", { n: added }) : t("noNew"), added === 0);
+      if (imported.length) {
+        // المستوردة تظهر أيضًا في بداية القائمة (الأحدث أولًا)
+        imported.reverse().forEach(w => store.custom.unshift(w));
+        saveStore();
+        words = buildWords();
+        render();
+      }
+      toast(imported.length > 0 ? tpl("importedTpl", { n: imported.length }) : t("noNew"), imported.length === 0);
     } catch (err) { toast(t("badFile"), true); }
   };
   r.readAsText(f);
@@ -1010,7 +1215,7 @@ function applyOrder(list) {
       return ia - ib;
     });
   }
-  return out; // added = التسلسل الطبيعي للإضافة
+  return out; // added = إضافاتك في الأول ثم الافتراضي
 }
 
 function updateSortUI() {
@@ -1161,7 +1366,7 @@ document.documentElement.addEventListener("mouseleave", () => {
   commitFromDOM();
 });
 
-/* ================= الشبكة المتحركة خلف الجزء العلوي ================= */
+/* ================= الشبكة المتحركة خلف الجزء العلوي (بألوان الثيم) ================= */
 (function netBg() {
   const cv = document.getElementById("netCanvas");
   if (!cv || !cv.getContext) return;
@@ -1170,7 +1375,19 @@ document.documentElement.addEventListener("mouseleave", () => {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const LINK = 150 * DPR;          // أقصى مسافة لرسم خيط بين عقدتين
-  const COLORS = ["34,211,238", "167,139,250", "52,211,153"]; // سيان / بنفسجي / أخضر
+  // الألوان تُقرأ من متغيرات الثيم الحالي (تتغير مع تغيير الشكل)
+  let PALETTE = ["34,211,238", "167,139,250", "52,211,153"];
+  let PACKET = "232,238,252";
+  let GLOW = "34,211,238";
+  function readPalette() {
+    const cs = getComputedStyle(document.body);
+    PALETTE = ["--net-c1", "--net-c2", "--net-c3"].map(v => (cs.getPropertyValue(v) || "").trim() || "34,211,238");
+    PACKET = (cs.getPropertyValue("--net-packet") || "").trim() || "232,238,252";
+    GLOW = (cs.getPropertyValue("--net-glow") || "").trim() || "34,211,238";
+  }
+  document.addEventListener("themechange", readPalette);
+  readPalette();
+
   let W = 0, H = 0, nodes = [], packets = [], rafId = null;
 
   function init() {
@@ -1182,7 +1399,7 @@ document.documentElement.addEventListener("mouseleave", () => {
       vx: (Math.random() - .5) * .38 * DPR,
       vy: (Math.random() - .5) * .38 * DPR,
       r: (Math.random() * 1.9 + 1.2) * DPR,
-      c: COLORS[Math.floor(Math.random() * COLORS.length)]
+      ci: Math.floor(Math.random() * PALETTE.length)
     }));
     packets = [];
     for (let i = 0; i < 5; i++) spawnPacket();
@@ -1228,23 +1445,23 @@ document.documentElement.addEventListener("mouseleave", () => {
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d > LINK) continue;
         const alpha = (1 - d / LINK) * .22;
-        ctx.strokeStyle = "rgba(" + a.c + "," + alpha.toFixed(3) + ")";
+        ctx.strokeStyle = "rgba(" + PALETTE[a.ci] + "," + alpha.toFixed(3) + ")";
         ctx.lineWidth = 1 * DPR;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
     }
     // العقد
     nodes.forEach(nd => {
-      ctx.fillStyle = "rgba(" + nd.c + ",.55)";
+      ctx.fillStyle = "rgba(" + PALETTE[nd.ci] + ",.55)";
       ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r, 0, 6.2832); ctx.fill();
     });
     // الباكتس الممشية على المسارات
     packets.forEach(p => {
       const x = p.a.x + (p.b.x - p.a.x) * p.t;
       const y = p.a.y + (p.b.y - p.a.y) * p.t;
-      ctx.fillStyle = "rgba(232,238,252,.95)";
+      ctx.fillStyle = "rgba(" + PACKET + ",.95)";
       ctx.beginPath(); ctx.arc(x, y, 2.4 * DPR, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = "rgba(34,211,238,.25)";
+      ctx.fillStyle = "rgba(" + GLOW + ",.25)";
       ctx.beginPath(); ctx.arc(x, y, 6 * DPR, 0, 6.2832); ctx.fill();
     });
   }
@@ -1266,7 +1483,8 @@ document.documentElement.addEventListener("mouseleave", () => {
   else loop();
 })();
 
-/* تشغيل أولي */
+/* تشغيل أولي: تطبيق الشكل المحفوظ ثم اللغة */
+applyTheme(THEME, true);
 applyLang();
 
 /* ============================================================
