@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: كل بطاقة لها وش وضهر (إنجليزي/عربي عشوائيًا) تقلبها بالضغط، مع نطق وترجمة وتصنيف تلقائي وأشكال وألوان متعددة">
+<meta name="description" content="CYBERSECURITY VOCABULARY — بطاقات تفاعلية لتعلم مصطلحات الأمن السيبراني: تظهر البطاقات عند الفتح عشوائيًا: مرة بالكلمة الإنجليزية ومرة بالترجمة العربية لتثبيت الحفظ في الاتجاهين، والضغط يكشف الوجه الآخر، وترتيب البطاقات عشوائي يتجدد مع كل فتح — مع نطق وترجمة وتصنيف تلقائي وأشكال وألوان متعددة">
 <title>CYBERSECURITY VOCABULARY</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1428'/%3E%3Cg stroke='%2322d3ee' stroke-width='2.5' opacity='.85' fill='none'%3E%3Cpath d='M32 14 L14 46 M32 14 L50 46 M14 46 L50 46 M32 33 L32 14 M32 33 L14 46 M32 33 L50 46'/%3E%3C/g%3E%3Ccircle cx='32' cy='14' r='5' fill='%2322d3ee'/%3E%3Ccircle cx='14' cy='46' r='5' fill='%23a78bfa'/%3E%3Ccircle cx='50' cy='46' r='5' fill='%2334d399'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%23e8eefc'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -228,10 +228,11 @@
     display:grid;gap:16px;
     grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));
   }
-  /* كارت قلب 3D حقيقي: وش وضهر — الضغط يقلب البطاقة */
+  /* كارت قلب 3D حقيقي: وش وضهر — الضغط يقلب البطاقة
+     التصميم 3: صورة كبيرة تعكس المعنى أعلى الوجه + لوحة كلمة مدمجة أسفل (إنجليزي في الوش / عربي في الضهر) */
   .card{
     position:relative;border-radius:16px;outline:none;cursor:pointer;
-    aspect-ratio:4/3;min-height:160px;
+    aspect-ratio:1/1.22;min-height:190px;
     perspective:1100px;
     transition:transform .18s, box-shadow .25s;
   }
@@ -249,35 +250,42 @@
   .face{
     position:absolute;inset:0;border-radius:inherit;
     backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-    padding:32px 14px 18px;text-align:center;
+    display:flex;flex-direction:column;overflow:hidden;
     background:var(--panel);
-    background:linear-gradient(155deg, color-mix(in srgb, var(--cat) 16%, var(--panel2)), var(--panel) 78%);
+    background:linear-gradient(160deg, color-mix(in srgb, var(--cat) 12%, var(--panel2)), var(--panel) 72%);
     border:1px solid var(--border);
     border-color:color-mix(in srgb, var(--cat) 38%, var(--border));
     transition:border-color .25s;
   }
   .card:hover .face{border-color:var(--cat)}
   .face.back{transform:rotateY(180deg)}
-  .word{overflow-wrap:anywhere}
-  /* بادج الأيقونة الدائري: يتشبع بلون تصنيف الكارت عبر currentColor */
-  .word-icon{
-    width:clamp(40px,7vw,48px);height:clamp(40px,7vw,48px);flex-shrink:0;
-    border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:color-mix(in srgb, var(--cat) 13%, transparent);
-    border:1.5px solid color-mix(in srgb, var(--cat) 38%, var(--border));
-    color:color-mix(in srgb, var(--cat) 50%, var(--text));
-    transition:transform .25s, box-shadow .25s;
+  /* منطقة الصورة الكبيرة: تتمدد لتملأ البطاقة كلها ما عدا لوحة الكلمة، وتشتغل كتكبير خفيف عند المرور */
+  .word-img-box{
+    flex:1;min-height:0;position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--cat) 9%, var(--bg));
   }
-  .word-icon svg{width:54%;height:54%}
-  /* وضع الصورة: صورة مصغرة تعكس معنى المصطلح تملأ البادج الدائري */
-  .word-icon.word-img{overflow:hidden}
-  .word-icon img,.icon-preview .ip-ico img{
+  .word-img-box img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .35s;
+  }
+  .card:hover .word-img-box img{transform:scale(1.05)}
+  /* احتياطي بلا صورة: أيقونة SVG كبيرة في منطقة الصورة */
+  .word-img-box svg{width:44%;height:44%;color:color-mix(in srgb, var(--cat) 55%, var(--text))}
+  /* لوحة الكلمة المدمجة أسفل الوجه — ارتفاع نصها فقط مع حشوة صغيرة (مقصودة تكون قصيرة) */
+  .word-panel{
+    flex-shrink:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:5px 10px;text-align:center;position:relative;
+  }
+  .word-panel::before{
+    content:"";position:absolute;top:0;inset-inline:12px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,color-mix(in srgb, var(--cat) 60%, transparent),transparent);
+  }
+  .word{overflow-wrap:anywhere;line-height:1.35}
+  /* (البادج الدائري القديم حُذف: الصورة الآن تملأ منطقة كاملة أعلى البطاقة) */
+  .icon-preview .ip-ico img{
     width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;
-  }
-  .card:hover .word-icon{
-    transform:scale(1.12) rotate(-3deg);
-    box-shadow:0 0 0 3px color-mix(in srgb, var(--cat) 22%, transparent);
   }
   /* معاينة حية للأيقونة داخل نافذة الإضافة/التعديل */
   .icon-preview{
@@ -296,13 +304,12 @@
   .icon-preview .ip-ico svg{width:24px;height:24px}
   .icon-preview .ip-txt{font-size:.82rem;color:var(--muted);line-height:1.6}
   .word.en{
-    direction:ltr;letter-spacing:.3px;line-height:1.35;color:var(--text);
-    font-size:clamp(1rem,2.2vw,1.34rem);font-weight:800;
+    direction:ltr;letter-spacing:.3px;color:var(--text);
+    font-size:clamp(.94rem,2vw,1.18rem);font-weight:800;
   }
   .word.ar{
-    line-height:1.5;
     color:color-mix(in srgb, var(--cat) 30%, var(--text));
-    font-size:clamp(1.04rem,2.35vw,1.4rem);font-weight:700;
+    font-size:clamp(.96rem,2.1vw,1.22rem);font-weight:700;
   }
   .speak-btn,.del-btn,.edit-btn{
     position:absolute;z-index:3;border:none;cursor:pointer;border-radius:9px;
@@ -311,8 +318,10 @@
   }
   .speak-btn{
     top:8px;inset-inline-end:8px;
-    background:color-mix(in srgb, var(--panel) 80%, transparent);
-    border:1px solid color-mix(in srgb, var(--cat) 35%, var(--border));
+    /* فوق الصورة الآن: خلفية داكنة شبه شفافة مموهة لضمان الوضوح فوق أي صورة */
+    background:rgba(6,13,28,.62);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    border:1px solid color-mix(in srgb, var(--cat) 45%, var(--border));
   }
   .speak-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
   .edit-btn{
@@ -421,8 +430,8 @@
     .controls{gap:8px}
     .btn{flex:1 1 auto;justify-content:center;padding:10px 12px;font-size:.78rem}
     .grid{gap:12px}
-    .card{min-height:150px}
-    .face{padding:30px 12px 16px;gap:8px}
+    .card{min-height:170px;aspect-ratio:1/1.18}
+    .word-panel{padding:6px 8px}
     .tips-btn{width:48px;height:48px;font-size:1.25rem;bottom:16px;inset-inline-start:16px}
   }
 </style>
@@ -619,7 +628,7 @@ let DEFAULT_WORDS = [
 const I18N = {
   ar: {
     dir: "rtl", htmlLang: "ar",
-    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — لكل بطاقة وش وضهر: وش مرة إنجليزي ومرة عربي عشوائيًا، واضغط عليها ليقلب للترجمة",
+    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — بطاقات تفتح عشوائيًا بالإنجليزية أو العربية لتثبيت الحفظ، والضغط يكشف الترجمة، وترتيبها عشوائي يتجدد مع كل فتح",
     searchPh: "ابحث بالإنجليزية أو العربية...",
     add: "➕ إضافة كلمة", export: "📤 تصدير", import: "📥 استيراد",
     del: "✏️ حذف", delEnd: "✅ إنهاء الحذف", reset: "♻️ استعادة",
@@ -675,7 +684,7 @@ const I18N = {
     tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
     tips: [
-      "🃏 كل بطاقة لها وجهان: الوش مرة الكلمة الإنجليزية ومرة المعنى العربي (عشوائيًا لكل بطاقة) — اضغط على البطاقة ليقلب للوجه الخلفي وتشوف الترجمة، وزر 🔊 ينطق الكلمة بالإنجليزية. الأوجه تتغير عشوائيًا مع كل فتح أو تحديث للصفحة لتدريب حفظك في الاتجاهين.",
+      "🃏 البطاقات تفتح عشوائيًا عند الدخول: بعضها بالكلمة الإنجليزية وبعضها بالمعنى العربي (لضمان حفظ وتثبيت المعلومة في الاتجاهين) — اضغط على البطاقة لتقلبها وتشوف الترجمة، وزر 🔊 ينطق الكلمة بالإنجليزية. ترتيب البطاقات عشوائي ويتجدد مع كل فتح أو تحديث للصفحة، وكلماتك المضافة تظهر دائمًا في أول القائمة.",
       "🔊 اضغط زر 🔊 على البطاقة لسماع نطق الكلمة بالإنجليزية — والضغط على البطاقة نفسها يقلبها للترجمة.",
       "🎨 اضغط أيقونة 🎨 بالأعلى لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
       "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
@@ -746,7 +755,7 @@ const I18N = {
     tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
     footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
     tips: [
-      "🃏 Every card has two faces: the front is randomly the English term or its Arabic meaning — click the card to flip it over and see the translation, and the 🔊 button pronounces the English word. Faces are reshuffled on every page load to train your memory in both directions.",
+      "🃏 Cards open randomly: some show the English term first and some show the Arabic meaning (to build and lock in memory in both directions) — click a card to flip it and see the translation, and the 🔊 button pronounces the English word. The card order is shuffled on every page load, and your own added words always appear at the top of the list.",
       "🔊 Press the 🔊 button on a card to hear the English pronunciation — clicking the card itself flips it to the translation.",
       "🎨 Press the 🎨 icon above to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
       "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
@@ -1007,12 +1016,11 @@ async function fetchWikiThumb(en) {
   }
   return null;
 }
-// استبدال بادج الأيقونة بصورة المصطلح في كل بطاقات هذه الكلمة
+// استبدال منطقة الصورة بصورة المصطلح المجوبة في كل بطاقات هذه الكلمة (وش وضهر)
 function applyWordImgToCards(k, url) {
-  document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-icon').forEach(b => {
-    b.classList.add("word-img");
+  document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-img-box').forEach(b => {
     b.innerHTML = '<img src="' + url + '" alt="" loading="lazy"' +
-      ' onerror="this.closest(\'.word-icon\').classList.remove(\'word-img\'); this.remove(); applyIconFallback(this)"> ';
+      ' onerror="this.closest(\'.word-img-box\').innerHTML=b.dataset.fallback||\'\'; this.remove();">';
   });
 }
 
@@ -1041,13 +1049,20 @@ function loadStore() {
       const s = JSON.parse(raw);
       if (s && Array.isArray(s.custom) && Array.isArray(s.hidden)) {
         if (!Array.isArray(s.order)) s.order = [];
-        if (!["shuffle", "alpha", "added", "manual"].includes(s.orderMode)) s.orderMode = "added";
+        if (!["shuffle", "alpha", "added", "manual"].includes(s.orderMode)) s.orderMode = "shuffle";
+        // ترقية لمرة واحدة فقط: الوضع الافتراضي القديم (added) يصبح العشوائي الجديد (shuffle) —
+        // بعد الترقية يُحترم أي وضع يختاره المستخدم (أبجدي/حسب الإضافة/ترتيبي) في كل التحديثات اللاحقة
+        if (!s.shuffleDefaulted) {
+          s.shuffleDefaulted = true;
+          if (!s.orderMode || s.orderMode === "added") s.orderMode = "shuffle";
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) { /* التخزين غير متاح */ }
+        }
         if (typeof s.edits !== "object" || !s.edits) s.edits = {};
         return s;
       }
     }
   } catch (e) { /* بيانات تالفة → تجاهل */ }
-  return { custom: [], hidden: [], order: [], orderMode: "added", edits: {} };
+  return { custom: [], hidden: [], order: [], orderMode: "shuffle", edits: {} };
 }
 let store = loadStore();
 
@@ -1107,18 +1122,21 @@ function filtered() {
   );
 }
 
-/* بطاقة قلب حقيقية (وش وضهر): وش البطاقة مرة الإنجليزية ومرة العربية عشوائيًا —
-   الضغط على البطاقة يقلبها للوجه الخلفي (الترجمة)، وزر 🔊 فقط هو اللي ينطق */
+/* بطاقة قلب حقيقية (وش وضهر): الضغط على البطاقة يقلبها للوجه الآخر، وزر 🔊 فقط هو اللي ينطق */
 
-/* قرعة عشوائية لوش كل بطاقة (50/50): الإنجليزية في الوش أو العربية في الوش —
-   القرعة ثابتة لكل بطاقة خلال الجلسة (البحث والفلترة والسحب ما تقلبهاش)
-   وتتجدد مع كل فتح أو تحديث للصفحة لتدريب الحفظ في الاتجاهين */
+/* العشوائية في مكانين:
+   1) ترتيب البطاقات: انظر applyOrder — الوضع الافتراضي shuffle يخلط من جديد مع كل تحميل
+   2) وجه البداية: قرعة 50/50 لكل بطاقة — مرة تفتح بالكلمة الإنجليزية ومرة بالمعنى العربي
+      (لضمان حفظ وتثبيت المعلومة في الاتجاهين) — القرعة ثابتة لكل بطاقة خلال الجلسة
+      (البحث والفلترة والسحب ما تقلبهاش) وتتجدد مع كل فتح أو تحديث للصفحة */
 const faceRoll = new Map();
 const arOnTop = k => {
   if (!faceRoll.has(k)) faceRoll.set(k, Math.random() < 0.5);
   return faceRoll.get(k);
 };
 
+/* بنية البطاقة ثابتة: الوش الكلمة الإنجليزية والضهر الترجمة العربية،
+   والقرعة تحدد فقط هل تفتح البطاقة على وشها الإنجليزي أم مقلوبة على العربي */
 function makeCard(w) {
   const isDefault = DEFAULT_WORDS.some(d => key(d.en) === key(w.en));
   const card = document.createElement("div");
@@ -1139,28 +1157,33 @@ function makeCard(w) {
   const wordAr = document.createElement("div"); wordAr.className = "word ar";
   wordAr.textContent = w.ar;
 
-  // بادج المصطلح: صورة مصغرة تعكس معنى الكلمة (مدمجة أو مُجلب من ويكيبيديا) — واحتياطيًا أيقونة SVG
+  // منطقة الصورة الكبيرة أعلى الوجه: صورة تعكس معنى الكلمة (مدمجة أو من ويكيبيديا) — واحتياطيًا أيقونة SVG
   const k = key(w.en);
-  const mkIcon = () => {
-    const d = document.createElement("div");
-    d.setAttribute("aria-hidden", "true");
+  const fallbackSVG = iconSVG(iconForWord(w));
+  const mkImgBox = () => {
+    const box = document.createElement("div");
+    box.className = "word-img-box";
+    box.setAttribute("aria-hidden", "true");
+    box.dataset.fallback = fallbackSVG;
     const img = wordImage(k);
-    if (img) {
-      d.className = "word-icon word-img";
-      d.innerHTML = '<img src="' + img + '" alt="" loading="lazy"' +
-        ' onerror="this.closest(\'.word-icon\').classList.remove(\'word-img\'); this.remove();">';
-    } else {
-      d.className = "word-icon";
-      d.innerHTML = iconSVG(iconForWord(w));
-    }
-    return d;
+    box.innerHTML = img
+      ? '<img src="' + img + '" alt="" loading="lazy"' +
+        ' onerror="this.closest(\'.word-img-box\').innerHTML=this.closest(\'.word-img-box\').dataset.fallback; this.remove();">'
+      : fallbackSVG;
+    return box;
   };
 
-  // الوجه العشوائي: حسب قرعة هذه البطاقة — الوش لغة والضهر الترجمة (الأيقونة تحت الكلمة في الوجهين)
-  if (card.dataset.face === "ar-front") { front.append(wordAr, mkIcon()); back.append(wordEn, mkIcon()); }
-  else { front.append(wordEn, mkIcon()); back.append(wordAr, mkIcon()); }
+  // الوش دائمًا الإنجليزية والضهر دائمًا العربية (الصورة في الوجهين) — قرعة arOnTop تحدد أي وجه يظهر أولًا
+  const panelEn = document.createElement("div"); panelEn.className = "word-panel";
+  panelEn.append(wordEn);
+  const panelAr = document.createElement("div"); panelAr.className = "word-panel";
+  panelAr.append(wordAr);
+  front.append(mkImgBox(), panelEn);
+  back.append(mkImgBox(), panelAr);
   inner.append(front, back);
   card.append(inner);
+  // قرعة وجه البداية: بطاقة مسحوبة للعربي تفتح مقلوبة (الضهر العربي ظاهر أولًا)
+  if (card.dataset.face === "ar-front") card.classList.add("flipped");
 
   // زر النطق: هو الوحيد اللي ينطق الكلمة بالإنجليزية (الضغط عليه ما يقلبش البطاقة)
   const sp = document.createElement("button");
@@ -1184,11 +1207,11 @@ function makeCard(w) {
   ed.addEventListener("click", e => { e.stopPropagation(); openEditModal(w, isDefault); });
   card.append(ed);
 
-  // كلمة جديدة بلا صورة؟ تُجلب صورتها من ويكيبيديا تلقائيًا وتُحفظ في المتصفح (مرة لكل كلمة)
+  // كلمة جديدة بلا صورة؟ تُجلب صورتها من ويكيبيديا تلقائيًا وتُحفظ في المتصفح
+  // (تُعاد المحاولة عند كل عرض للبطاقة طالما لم تُخزَّن صورة ناجحة — لا تضيع بفشل واحد)
   if (!wordImage(k) && !imgFetched.has(k)) {
-    imgFetched.add(k);
     fetchWikiThumb(w.en).then(u => {
-      if (!u) return;
+      if (!u) { imgFetched.delete(k); return; } // فشلت؟ اسمح بمحاولة جديدة في العرض القادم
       cacheWordImg(k, u);
       applyWordImgToCards(k, u);
     });
@@ -1377,9 +1400,9 @@ function updateIconPreview() {
   if (img) { setPreviewImg(img); ipTxt.textContent = t("iconPreview"); return; }
   setPreviewSvg((en || ar) ? iconForWord({ en, ar, cat }) : "layers");
   ipTxt.textContent = t("iconPreview");
-  if (!en || imgFetched.has(k)) return;
+  if (!en) return;
   // كلمة جديدة؟ صورتها من ويكيبيديا تظهر في المعاينة فور جاهزتها — وأي بطاقة لنفس الكلمة تتحدث كذلك
-  imgFetched.add(k);
+  // (لا تُعتبر "مجربة" إلا بعد نجاح الجلب، فتُعاد المحاولة تلقائيًا)
   fetchWikiThumb(en).then(u => {
     if (!u || my !== previewToken) return;
     cacheWordImg(k, u);
@@ -1390,6 +1413,38 @@ function updateIconPreview() {
 ["enInput", "arInput", "catInput"].forEach(id =>
   document.getElementById(id).addEventListener("input", updateIconPreview)
 );
+
+/* الترجمة التلقائية المباشرة: ما إن يكتب المستخدم كلمة إنجليزية في الحقل
+   ويترك حقل العربية فارغًا، تُترجم فورًا وتظهر في حقل الترجمة (قابلة للتعديل بعدها).
+   التعديل اليدوي لحقلي العربية أو الإنجليزية يلغي الترجمة التلقائية لهذه الكلمة. */
+let autoTransToken = 0;
+document.getElementById("enInput").addEventListener("input", () => {
+  const en = document.getElementById("enInput").value.trim();
+  const arEl = document.getElementById("arInput");
+  const my = ++autoTransToken;
+  if (!en || !hasLatinText(en) || arEl.value.trim() || editTarget) return;
+  // مهلة قصيرة: ننتظر حتى يكفّ المستخدم عن الكتابة قبل طلب الترجمة
+  clearTimeout(autoTransTimer);
+  autoTransTimer = setTimeout(async () => {
+    const cur = document.getElementById("enInput").value.trim();
+    if (my !== autoTransToken || !cur || arEl.value.trim()) return;
+    const tr = await translateWord(cur, "en", "ar");
+    if (my !== autoTransToken) return; // كتب شيئًا آخر أثناء الترجمة
+    if (tr && !arEl.value.trim()) {
+      arEl.value = tr;
+      arEl.classList.add("auto-filled");
+      updateIconPreview();
+    }
+  }, 600);
+});
+let autoTransTimer;
+// أي تعديل يدوي في حقل العربية يزيل إبراز التعبئة التلقائية
+document.getElementById("arInput").addEventListener("input", () =>
+  document.getElementById("arInput").classList.remove("auto-filled")
+);
+// وسم واضح على الترجمة المعبأة تلقائيًا (حتى يعرف المستخدم أنها قابلة للتعديل)
+document.head.insertAdjacentHTML("beforeend",
+  '<style>#arInput.auto-filled{border-color:color-mix(in srgb, var(--accent) 55%, var(--border));box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}</style>');
 
 function openModal() {
   editTarget = null;
@@ -1591,10 +1646,17 @@ function toast(msg, isError) {
   toastTimer = setTimeout(() => tEl.classList.remove("show"), 2600);
 }
 
-/* ================= الترتيب: عشوائي / أبجدي / حسب الإضافة / ترتيبي ================= */
+/* ================= الترتيب: عشوائي / أبجدي / حسب الإضافة / ترتيبي =================
+   الافتراضي (shuffle): ترتيب البطاقات عشوائي ويتجدد مع كل فتح أو تحديث للصفحة.
+   لكن إضافات المستخدم تظهر دائمًا في أول القائمة (الأحدث أولًا) فوق البقية. */
+const userKeys = () => new Set(store.custom.map(w => key(w.en)));
 function applyOrder(list) {
-  const mode = store.orderMode || "added";
-  const out = list.slice();
+  const mode = store.orderMode || "shuffle";
+  const uk = userKeys();
+  // كلمات المستخدم دائمًا في المقدمة (حسب ترتيب إضافتها)، والباقي حسب الوضع المختار
+  const mine = list.filter(w => uk.has(key(w.en)));
+  const rest = list.filter(w => !uk.has(key(w.en)));
+  const out = rest.slice();
   if (mode === "shuffle") {
     for (let i = out.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -1607,12 +1669,12 @@ function applyOrder(list) {
     out.sort((a, b) => {
       const ia = ord.indexOf(key(a.en)), ib = ord.indexOf(key(b.en));
       if (ia === -1 && ib === -1) return 0;
-      if (ia === -1) return -1; // كلمة جديدة/معدّلة غير موجودة في الترتيب المحفوظ → البداية
+      if (ia === -1) return -1; // كلمة جديدة غير موجودة في الترتيب المحفوظ → البداية
       if (ib === -1) return 1;
       return ia - ib;
     });
   }
-  return out; // added = إضافاتك في الأول ثم الافتراضي
+  return mine.concat(out); // added = إضافاتك في الأول ثم الافتراضي
 }
 
 function updateSortUI() {
