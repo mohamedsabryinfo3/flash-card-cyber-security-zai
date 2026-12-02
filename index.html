@@ -269,7 +269,7 @@
     color:color-mix(in srgb, var(--cat) 30%, var(--text));
     font-size:clamp(1.22rem,2.8vw,1.7rem);font-weight:700;
   }
-  .speak-btn,.del-btn{
+  .speak-btn,.del-btn,.edit-btn{
     position:absolute;z-index:3;border:none;cursor:pointer;border-radius:9px;
     width:30px;height:30px;display:flex;align-items:center;justify-content:center;
     font-size:.85rem;transition:transform .15s, background .2s;
@@ -280,6 +280,12 @@
     border:1px solid color-mix(in srgb, var(--cat) 35%, var(--border));
   }
   .speak-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
+  .edit-btn{
+    top:8px;inset-inline-start:8px;
+    background:color-mix(in srgb, var(--panel) 80%, transparent);
+    border:1px solid color-mix(in srgb, var(--cat) 35%, var(--border));
+  }
+  .edit-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
   .del-btn{
     bottom:8px;inset-inline-end:8px;background:color-mix(in srgb, var(--red) 16%, var(--panel));
     border:1px solid color-mix(in srgb, var(--red) 45%, var(--border));color:var(--red);font-weight:700;display:none;
@@ -421,8 +427,8 @@
       <span class="icon">🔍</span>
     </div>
     <button class="btn primary" id="addBtn" data-i18n="add" data-i18n-title="addTitle"></button>
-    <button class="btn" id="themeBtn" data-i18n-title="themeTitle">
-      <span aria-hidden="true">🎨</span> <span data-i18n="themeBtn"></span>
+    <button class="btn icon-btn" id="themeBtn" data-i18n-title="themeTitle" aria-label="🎨">
+      <span aria-hidden="true">🎨</span>
     </button>
     <button class="btn" id="exportBtn" data-i18n="export" data-i18n-title="exportTitle"></button>
     <button class="btn" id="importBtn" data-i18n="import" data-i18n-title="importTitle"></button>
@@ -435,6 +441,7 @@
     <button type="button" class="sort-btn" data-mode="alpha" data-i18n="sortAlpha" data-i18n-title="sortAlphaTitle"></button>
     <button type="button" class="sort-btn" data-mode="added" data-i18n="sortAdded" data-i18n-title="sortAddedTitle"></button>
     <button type="button" class="sort-btn" data-mode="manual" data-i18n="sortManual" data-i18n-title="sortManualTitle"></button>
+    <button type="button" class="sort-btn" id="reorderBtn" data-i18n="reorderBtn" data-i18n-title="reorderTitle"></button>
   </div>
 
   <div class="chips" id="chips"></div>
@@ -601,9 +608,15 @@ const I18N = {
     sortShuffleTitle: "خلط ترتيب البطاقات عشوائيًا",
     sortAlphaTitle: "ترتيب البطاقات أبجديًا (A–Z)",
     sortAddedTitle: "الترتيب حسب الإضافة (إضافاتك في الأول ثم الافتراضية)",
-    sortManualTitle: "ترتيبي: اسحب البطاقات لترتيبها كما تحب — يُحفظ تلقائيًا",
-    manualOn: "✋ اسحب أي بطاقة إلى مكانها الجديد — الترتيب يُحفظ تلقائيًا",
-    orderSaved: "✅ تم حفظ ترتيبك",
+    sortManualTitle: "ترتيبي: يعرض ترتيبك المحفوظ — عدّله من زر (تعديل الترتيب)",
+    reorderBtn: "↕️ تعديل الترتيب", reorderEnd: "✅ إنهاء الترتيب", reorderTitle: "اسحب البطاقات لتعديل الترتيب — ثم اضغط إنهاء",
+    manualOn: "✋ اسحب أي بطاقة إلى مكانها الجديد — ثم اضغط (إنهاء الترتيب)",
+    orderSaved: "✅ تم حفظ ترتيبك وعرضه في (ترتيبي)",
+    editTitle: "تعديل الكلمة",
+    modalTitleEdit: "✏️ تعديل الكلمة",
+    modalSubEdit: "عدّل الكلمة أو الترجمة أو التصنيف — يُحفظ التعديل تلقائيًا في متصفحك.",
+    saveEdit: "💾 حفظ التعديل",
+    updatedTpl: "✏️ تم تعديل: {en} = {ar}",
     autoSwap: "🔄 اكتشاف تلقائي للغة الكلمة",
     autoCatTpl: "🏷️ تصنيف تلقائي: {cat}",
     translating: "⏳ جارٍ الترجمة التلقائية...",
@@ -613,11 +626,12 @@ const I18N = {
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — اضغط أيقونة 💡 بالأسفل للتعليمات والملاحظات",
     tips: [
       "🃏 كل بطاقة لها وجهان: الوش مرة الكلمة الإنجليزية ومرة المعنى العربي (عشوائيًا لكل بطاقة) — اضغط على البطاقة ليقلب للوجه الخلفي وتشوف الترجمة، وزر 🔊 ينطق الكلمة بالإنجليزية. الأوجه تتغير عشوائيًا مع كل فتح أو تحديث للصفحة لتدريب حفظك في الاتجاهين.",
-      "🔊 مرّر الماوس على البطاقة أو اضغط عليها (أو زر 🔊) لسماع نطق الكلمة بالإنجليزية.",
-      "🎨 اضغط زر (الشكل والألوان) لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
+      "🔊 اضغط زر 🔊 على البطاقة لسماع نطق الكلمة بالإنجليزية — والضغط على البطاقة نفسها يقلبها للترجمة.",
+      "🎨 اضغط أيقونة 🎨 بالأعلى لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
       "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
-      "➕ أي كلمة تضيفها تظهر فورًا في بداية القائمة، وتُترجم وتُصنَّف تلقائيًا (الترجمة تحتاج إنترنت).",
-      "✋ زر (ترتيبي): اسحب أي بطاقة لمكانها — البطاقة تتبع يدك والباقي يتزحزح لحظيًا، والترتيب يُحفظ تلقائيًا. وهناك أيضًا: عشوائي / أبجدي / حسب الإضافة.",
+      "➕ أي كلمة تضيفها تظهر فورًا في بداية القائمة (حتى في الترتيب المحفوظ)، وتُترجم وتُصنَّف تلقائيًا (الترجمة تحتاج إنترنت).",
+      "↕️ زر (تعديل الترتيب): يدخل وضع السحب — اسحب أي بطاقة لمكانها ثم اضغط (إنهاء الترتيب) فيُحفظ ترتيبك في (ترتيبي) ويخرج من وضع السحب تلقائيًا. وزر (ترتيبي) يعرض ترتيبك المحفوظ في أي وقت.",
+      "✏️ زر ✎ على البطاقة يفتح نافذة تعديل الكلمة (الإنجليزية والعربية والتصنيف) — لتصحيح أي كلمة مكتوبة خطأ، والتعديل يُحفظ تلقائيًا.",
       "🔎 بحث فوري بالعربية والإنجليزية + فلترة بالتصنيفات من أزرار أعلى البطاقات.",
       "📤📥 لنقل كلماتك إلى جهاز أو متصفح آخر: صدّرها في ملف JSON ثم استوردها هناك.",
       "🗄️ عند الاستضافة: تُجلب الكلمات من ملف words.json — عدّله لإضافة كلمات تظهر لكل الزوار، ولو تعطل الملف يعمل الموقع بالقائمة الاحتياطية المدمجة."
@@ -663,9 +677,15 @@ const I18N = {
     sortShuffleTitle: "Shuffle the cards randomly",
     sortAlphaTitle: "Sort the cards alphabetically (A–Z)",
     sortAddedTitle: "Order by addition (your words first, then defaults)",
-    sortManualTitle: "My order: drag the cards to arrange them — saved automatically",
-    manualOn: "✋ Drag any card to its new place — your order is saved automatically",
-    orderSaved: "✅ Your order has been saved",
+    sortManualTitle: "My order: shows your saved order — edit it with (Reorder)",
+    reorderBtn: "↕️ Reorder", reorderEnd: "✅ Finish reordering", reorderTitle: "Drag the cards to rearrange them — then press Finish",
+    manualOn: "✋ Drag any card to its new place — then press (Finish reordering)",
+    orderSaved: "✅ Your order has been saved and shown in (My order)",
+    editTitle: "Edit word",
+    modalTitleEdit: "✏️ Edit Word",
+    modalSubEdit: "Edit the word, translation or category — saved automatically in your browser.",
+    saveEdit: "💾 Save Changes",
+    updatedTpl: "✏️ Updated: {en} = {ar}",
     autoSwap: "🔄 Word language auto-detected",
     autoCatTpl: "🏷️ Auto category: {cat}",
     translating: "⏳ Auto-translating...",
@@ -675,11 +695,12 @@ const I18N = {
     footerLine: "🛡️ Open-source learning site — press the 💡 button below for instructions and tips",
     tips: [
       "🃏 Every card has two faces: the front is randomly the English term or its Arabic meaning — click the card to flip it over and see the translation, and the 🔊 button pronounces the English word. Faces are reshuffled on every page load to train your memory in both directions.",
-      "🔊 Hover a card with your mouse, tap it, or use its 🔊 button to hear the English pronunciation.",
-      "🎨 Press (Theme & colors) to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
+      "🔊 Press the 🔊 button on a card to hear the English pronunciation — clicking the card itself flips it to the translation.",
+      "🎨 Press the 🎨 icon above to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
       "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
-      "➕ Any word you add appears instantly at the top of the list, auto-translated and auto-categorized (translation needs internet).",
-      "✋ (My order): drag any card to its place — the card follows your hand while the others shift aside, and the order is saved. Also available: Shuffle / A–Z / By added.",
+      "➕ Any word you add appears instantly at the top of the list (even in your saved order), auto-translated and auto-categorized (translation needs internet).",
+      "↕️ (Reorder) enters drag mode — drag any card to its place then press (Finish reordering): your order is saved in (My order) and drag mode exits automatically. (My order) shows your saved order anytime.",
+      "✏️ The ✎ button on a card opens the edit window (English, Arabic and category) — fix any mistyped word; changes save automatically.",
       "🔎 Instant search in Arabic and English + category filter buttons above the cards.",
       "📤📥 To move your words to another device or browser: export them as a JSON file, then import it there.",
       "🗄️ When hosted, words are loaded from words.json — edit it to add words for all visitors; if the file breaks, the site keeps working with the built-in backup list."
@@ -749,6 +770,8 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = L[el.dataset.i18nTitle]; });
   const eb = document.getElementById("editBtn");
   if (document.body.classList.contains("edit-mode")) eb.textContent = t("delEnd");
+  const rb = document.getElementById("reorderBtn");
+  if (rb && document.body.classList.contains("manual-mode")) rb.textContent = t("reorderEnd");
   renderThemeGrid();
   renderTips();
   render();
@@ -784,7 +807,7 @@ function catColor(cat) {
 const STORAGE_KEY = "cyberFlashcards_v1";
 const state = { search: "", cat: "الكل" };
 
-// التخزين: كلمات المستخدم الخاصة + المحذوفات + الترتيب الحر ووضع الترتيب
+// التخزين: كلمات المستخدم الخاصة + المحذوفات + الترتيب الحر ووضع الترتيب + تعديلات الكلمات
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -793,11 +816,12 @@ function loadStore() {
       if (s && Array.isArray(s.custom) && Array.isArray(s.hidden)) {
         if (!Array.isArray(s.order)) s.order = [];
         if (!["shuffle", "alpha", "added", "manual"].includes(s.orderMode)) s.orderMode = "added";
+        if (typeof s.edits !== "object" || !s.edits) s.edits = {};
         return s;
       }
     }
   } catch (e) { /* بيانات تالفة → تجاهل */ }
-  return { custom: [], hidden: [], order: [], orderMode: "added" };
+  return { custom: [], hidden: [], order: [], orderMode: "added", edits: {} };
 }
 let store = loadStore();
 
@@ -820,7 +844,11 @@ function buildWords() {
     out.push({ en: norm(w.en), ar: norm(w.ar), cat: norm(w.cat) || "عام" });
   };
   store.custom.forEach(push);
-  DEFAULT_WORDS.filter(w => !store.hidden.includes(key(w.en))).forEach(push);
+  DEFAULT_WORDS.filter(w => !store.hidden.includes(key(w.en))).forEach(w => {
+    // تعديل المستخدم على كلمة افتراضية (زر ✎) يُطبَّق هنا
+    const e = store.edits && store.edits[key(w.en)];
+    push(e ? { en: e.en, ar: e.ar, cat: e.cat } : w);
+  });
   return out;
 }
 let words = buildWords();
@@ -904,6 +932,13 @@ function makeCard(w) {
   del.title = t("delTitle"); del.setAttribute("aria-label", t("delTitle") + ": " + w.en);
   del.addEventListener("click", e => { e.stopPropagation(); removeWord(w, isDefault); });
   card.append(del);
+
+  // زر تعديل الكلمة: يفتح نافذة التعديل معبأة بهذه الكلمة
+  const ed = document.createElement("button");
+  ed.className = "edit-btn"; ed.textContent = "✎";
+  ed.title = t("editTitle"); ed.setAttribute("aria-label", t("editTitle") + ": " + w.en);
+  ed.addEventListener("click", e => { e.stopPropagation(); openEditModal(w, isDefault); });
+  card.append(ed);
 
   // الضغط على البطاقة → قلب للوجه الخلفي (يشمل اللمس) — ما لم تكن نقرة نهاية سحب
   card.addEventListener("click", () => { if (!justDragged) card.classList.toggle("flipped"); });
@@ -1033,6 +1068,8 @@ async function addWord(en, ar, cat) {
   let autoCat = false;
   if (!cat) { cat = guessCategory(en, ar); autoCat = true; }
   store.custom.unshift({ en, ar, cat }); // الإضافة الجديدة في بداية القائمة
+  // وفي وضع الترتيب المحفوظ (ترتيبي) أيضًا: في البداية مش في الآخر
+  if (store.orderMode === "manual" && Array.isArray(store.order)) store.order.unshift(key(en));
   // إن كانت محذوفة من الافتراضي فأعِدها
   store.hidden = store.hidden.filter(h => h !== key(en));
   saveStore();
@@ -1056,9 +1093,30 @@ function removeWord(w, isDefault) {
   toast(tpl("deletedTpl", { en: w.en }));
 }
 
-/* ================= نافذة الإضافة ================= */
+/* ================= نافذة الإضافة / التعديل ================= */
 const overlay = document.getElementById("overlay");
+const modalTitleEl = document.getElementById("modalTitle");
+const modalSubEl = document.querySelector("#overlay .modal-head .sub");
+const saveBtnEl = document.getElementById("saveBtn");
+let editTarget = null; // { k, isDefault } — عند التعديل، أو null عند الإضافة
+
 function openModal() {
+  editTarget = null;
+  modalTitleEl.textContent = t("modalTitle");
+  modalSubEl.textContent = t("modalSub");
+  saveBtnEl.textContent = t("save");
+  overlay.classList.remove("hidden");
+  document.getElementById("enInput").focus();
+}
+// زر ✎ على البطاقة: نافذة التعديل معبأة بهذه الكلمة
+function openEditModal(w, isDefault) {
+  editTarget = { k: key(w.en), isDefault };
+  modalTitleEl.textContent = t("modalTitleEdit");
+  modalSubEl.textContent = t("modalSubEdit");
+  saveBtnEl.textContent = t("saveEdit");
+  document.getElementById("enInput").value = w.en;
+  document.getElementById("arInput").value = w.ar;
+  document.getElementById("catInput").value = w.cat;
   overlay.classList.remove("hidden");
   document.getElementById("enInput").focus();
 }
@@ -1075,14 +1133,60 @@ document.getElementById("addForm").addEventListener("submit", async e => {
   if (btn.disabled) return;
   btn.disabled = true;
   try {
-    const ok = await addWord(
+    const vals = [
       document.getElementById("enInput").value,
       document.getElementById("arInput").value,
       document.getElementById("catInput").value
-    );
+    ];
+    const ok = editTarget ? await updateWord(vals[0], vals[1], vals[2]) : await addWord(vals[0], vals[1], vals[2]);
     if (ok) { e.target.reset(); closeModal(); }
   } finally { btn.disabled = false; }
 });
+
+/* تعديل كلمة موجودة (زر ✎): يصلح كلمة مكتوبة خطأ — للكلمات المضافة (تُعدَّل في مكانها)
+   وللكلمات الافتراضية (يُحفظ التعديل في store.edits ويُطبَّق عند البناء) */
+async function updateWord(en, ar, cat) {
+  en = norm(en); ar = norm(ar); cat = norm(cat);
+  let swapped = false;
+  if (isArabicText(en) && hasLatinText(ar)) { const tmp = en; en = ar; ar = tmp; swapped = true; }
+  else if (isArabicText(en) && !ar) { ar = en; en = ""; }
+  else if (!en && hasLatinText(ar)) { en = ar; ar = ""; }
+  if (!en && !ar) { toast(t("required"), true); return false; }
+  // الترجمة التلقائية للجانب الناقص (لو تركته فارغًا)
+  if (en && !ar) {
+    toast(t("translating"));
+    ar = await translateWord(en, "en", "ar") || "";
+    if (!ar) { toast(tpl("transFailTpl", { w: en }), true); return false; }
+  } else if (!en && ar) {
+    toast(t("translating"));
+    en = await translateWord(ar, "ar", "en") || "";
+    if (!en) { toast(tpl("transFailTpl", { w: ar }), true); return false; }
+  }
+  if (isArabicText(en) && isArabicText(ar)) { toast(t("required"), true); return false; }
+  const nk = key(en);
+  if (nk !== editTarget.k && words.some(w => key(w.en) === nk)) { toast(tpl("dupTpl", { en }), true); return false; }
+  if (!cat) cat = guessCategory(en, ar);
+  const inCustom = store.custom.some(c => key(c.en) === editTarget.k);
+  if (inCustom) {
+    // كلمة من إضافات المستخدم → تُعدَّل في مكانها
+    const c = store.custom.find(c => key(c.en) === editTarget.k);
+    c.en = en; c.ar = ar; c.cat = cat || "عام";
+  } else {
+    // كلمة افتراضية → يُحفظ التعديل ويُطبَّق عند بناء القائمة
+    store.edits[editTarget.k] = { en, ar, cat: cat || "عام" };
+  }
+  // لو تغير مفتاح الكلمة: حدّث موضعها في الترتيب المحفوظ وأخرجها من المحذوفات
+  if (nk !== editTarget.k) {
+    const oi = (store.order || []).indexOf(editTarget.k);
+    if (oi > -1) store.order[oi] = nk;
+    store.hidden = store.hidden.filter(h => h !== editTarget.k);
+  }
+  saveStore();
+  words = buildWords();
+  render();
+  toast((swapped ? t("autoSwap") + " — " : "") + tpl("updatedTpl", { en, ar }));
+  return true;
+}
 
 /* ================= نافذة اختيار الشكل والألوان ================= */
 const themeOverlay = document.getElementById("themeOverlay");
@@ -1129,7 +1233,7 @@ document.getElementById("editBtn").addEventListener("click", e => {
 
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm(t("confirmReset"))) return;
-  store = { custom: [], hidden: [], order: [], orderMode: "added" };
+  store = { custom: [], hidden: [], order: [], orderMode: "added", edits: {} };
   saveStore();
   words = buildWords();
   state.search = ""; document.getElementById("searchInput").value = "";
@@ -1210,8 +1314,8 @@ function applyOrder(list) {
     out.sort((a, b) => {
       const ia = ord.indexOf(key(a.en)), ib = ord.indexOf(key(b.en));
       if (ia === -1 && ib === -1) return 0;
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
+      if (ia === -1) return -1; // كلمة جديدة/معدّلة غير موجودة في الترتيب المحفوظ → البداية
+      if (ib === -1) return 1;
       return ia - ib;
     });
   }
@@ -1220,15 +1324,36 @@ function applyOrder(list) {
 
 function updateSortUI() {
   const mode = store.orderMode || "added";
-  document.querySelectorAll(".sort-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  document.body.classList.toggle("manual-mode", mode === "manual");
+  document.querySelectorAll(".sort-btn[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
 }
 
-document.querySelectorAll(".sort-btn").forEach(b => {
+/* وضع تعديل الترتيب (زر مستقل): يدخل وضع السحب، وعند الإنهاي يُحفظ الترتيب في (ترتيبي) ويخرج تلقائيًا */
+function setReorderMode(on, silent) {
+  document.body.classList.toggle("manual-mode", on);
+  const b = document.getElementById("reorderBtn");
+  if (b) { b.classList.toggle("active", on); b.textContent = t(on ? "reorderEnd" : "reorderBtn"); }
+  if (on && !silent) toast(t("manualOn"));
+}
+const reorderOn = () => document.body.classList.contains("manual-mode");
+
+document.getElementById("reorderBtn").addEventListener("click", () => {
+  if (reorderOn()) {
+    setReorderMode(false, true);
+    store.orderMode = "manual"; // الترتيب المعدَّل يُحفظ ويعرض في (ترتيبي)
+    saveStore();
+    updateSortUI();
+    toast(t("orderSaved"));
+    render();
+  } else {
+    setReorderMode(true);
+  }
+});
+
+document.querySelectorAll(".sort-btn[data-mode]").forEach(b => {
   b.addEventListener("click", () => {
+    if (reorderOn()) setReorderMode(false, true); // اختيار أي ترتيب يخرج من وضع التعديل
     store.orderMode = b.dataset.mode;
     saveStore();
-    if (store.orderMode === "manual") toast(t("manualOn"));
     render();
   });
 });
@@ -1307,7 +1432,7 @@ function releaseDragPointer(d) {
 }
 
 grid.addEventListener("pointerdown", e => {
-  if ((store.orderMode || "added") !== "manual") return;
+  if (!reorderOn()) return; // السحب فقط في وضع تعديل الترتيب
   if (e.target.closest("button")) return;
   const card = e.target.closest(".card");
   if (!card || card.parentElement !== grid) return;
@@ -1320,7 +1445,7 @@ grid.addEventListener("pointerdown", e => {
 
 // منع السحب الأصلي للمتصفح أثناء وضع الترتيب
 document.addEventListener("dragstart", e => {
-  if (drag || (store.orderMode || "added") === "manual") e.preventDefault();
+  if (drag || reorderOn()) e.preventDefault();
 });
 
 document.addEventListener("pointermove", e => {
