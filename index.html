@@ -260,6 +260,24 @@
   .card:hover .face{border-color:var(--cat)}
   .face.back{transform:rotateY(180deg)}
   .word{overflow-wrap:anywhere}
+  .word-icon{
+    font-size:clamp(1.7rem,4vw,2.4rem);line-height:1;
+    filter:drop-shadow(0 2px 4px color-mix(in srgb, var(--cat) 45%, transparent));
+    transition:transform .25s;
+  }
+  .card:hover .word-icon{transform:scale(1.18) rotate(-4deg)}
+  /* معاينة حية للأيقونة داخل نافذة الإضافة/التعديل */
+  .icon-preview{
+    display:flex;align-items:center;gap:12px;margin-top:2px;
+    padding:10px 14px;border-radius:12px;
+    background:color-mix(in srgb, var(--accent) 10%, transparent);
+    border:1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .icon-preview .ip-ico{
+    font-size:1.9rem;line-height:1;flex-shrink:0;
+    filter:drop-shadow(0 2px 5px color-mix(in srgb, var(--accent) 40%, transparent));
+  }
+  .icon-preview .ip-txt{font-size:.82rem;color:var(--muted);line-height:1.6}
   .word.en{
     direction:ltr;letter-spacing:.3px;line-height:1.35;color:var(--text);
     font-size:clamp(1.18rem,2.6vw,1.62rem);font-weight:800;
@@ -478,6 +496,11 @@
       <label for="catInput" data-i18n="fCat"></label>
       <input type="text" id="catInput" dir="rtl" maxlength="30" list="catList" autocomplete="off" data-i18n-ph="phCat">
       <datalist id="catList"></datalist>
+      <!-- معاينة حية: الأيقونة اللي هتتضاف تحت الكلمة تلقائيًا — بتتحدث أثناء الكتابة -->
+      <div class="icon-preview" id="iconPreview">
+        <span class="ip-ico" id="ipIco" aria-hidden="true">🗂️</span>
+        <span class="ip-txt" id="ipTxt"></span>
+      </div>
       <div class="modal-actions">
         <button type="submit" id="saveBtn" class="btn primary" data-i18n="save"></button>
         <button type="button" class="btn" id="cancelBtn" data-i18n="cancel"></button>
@@ -596,6 +619,7 @@ const I18N = {
     empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
     modalTitle: "➕ إضافة كلمة جديدة",
     modalSub: "ستُضاف فورًا في بداية القائمة وتُحفظ تلقائيًا في متصفحك.",
+    iconPreview: "أيقونة الكلمة تُختار تلقائيًا من الكلمة نفسها — دي اللي هتظهر تحتها على البطاقة",
     fEn: "الكلمة بالإنجليزية", fAr: "الترجمة العربية (تُترجم تلقائيًا لو تركتها فارغة)", fCat: "التصنيف (اختياري — يُحدد تلقائيًا)",
     phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
     save: "💾 حفظ الكلمة", cancel: "إلغاء",
@@ -638,6 +662,7 @@ const I18N = {
       "🔊 اضغط زر 🔊 على البطاقة لسماع نطق الكلمة بالإنجليزية — والضغط على البطاقة نفسها يقلبها للترجمة.",
       "🎨 اضغط أيقونة 🎨 بالأعلى لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
       "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
+      "🖼️ كل بطاقة عليها أيقونة تعبيرية تحت الكلمة (Firewall 🧱، Phishing 🎣، VPN 🕳️...) لتربط الكلمة بصورة في ذاكرتك — وتُختار تلقائيًا لأي كلمة جديدة تضيفها من كلماتها نفسها، وتتحدث تلقائيًا عند التعديل.",
       "➕ أي كلمة تضيفها تظهر فورًا في بداية القائمة (حتى في الترتيب المحفوظ)، وتُترجم وتُصنَّف تلقائيًا (الترجمة تحتاج إنترنت).",
       "↕️ زر (تعديل الترتيب): يدخل وضع السحب — اسحب أي بطاقة لمكانها ثم اضغط (إنهاء الترتيب) فيُحفظ ترتيبك في (ترتيبي) ويخرج من وضع السحب تلقائيًا. وزر (ترتيبي) يعرض ترتيبك المحفوظ في أي وقت.",
       "✏️ زر ✎ على البطاقة يفتح نافذة تعديل الكلمة (الإنجليزية والعربية والتصنيف) — لتصحيح أي كلمة مكتوبة خطأ، والتعديل يُحفظ تلقائيًا.",
@@ -665,6 +690,7 @@ const I18N = {
     empty: "😕 No matching results — try another word or add a new one.",
     modalTitle: "➕ Add New Word",
     modalSub: "It will appear at the top of the list instantly and save automatically in your browser.",
+    iconPreview: "The word's icon is chosen automatically from the word itself — this is what will appear under it on the card",
     fEn: "English word", fAr: "Arabic translation (auto-translated if left empty)", fCat: "Category (optional — auto-detected)",
     phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
     save: "💾 Save Word", cancel: "Cancel",
@@ -707,6 +733,7 @@ const I18N = {
       "🔊 Press the 🔊 button on a card to hear the English pronunciation — clicking the card itself flips it to the translation.",
       "🎨 Press the 🎨 icon above to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
       "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
+      "🖼️ Every card shows an icon under the word (Firewall 🧱, Phishing 🎣, VPN 🕳️...) to link the word with a picture in your memory — chosen automatically for any new word from its own letters, and it updates automatically when you edit.",
       "➕ Any word you add appears instantly at the top of the list (even in your saved order), auto-translated and auto-categorized (translation needs internet).",
       "↕️ (Reorder) enters drag mode — drag any card to its place then press (Finish reordering): your order is saved in (My order) and drag mode exits automatically. (My order) shows your saved order anytime.",
       "✏️ The ✎ button on a card opens the edit window (English, Arabic and category) — fix any mistyped word; changes save automatically.",
@@ -798,6 +825,64 @@ const CAT_ICONS = {
   "تشفير ومصادقة": "🔐", "اختراق وأدوات": "💻"
 };
 const iconFor = c => CAT_ICONS[c] || "🗂️";
+
+/* ================= أيقونة الكلمة (ربط بصري يساعد على الحفظ) =================
+   أيقونة تعبيرية صغيرة تحت الكلمة على البطاقة — تُختار تلقائيًا:
+   1) خريطة دقيقة للكلمات الافتراضية  2) قواعد كلمات مفتاحية لأي كلمة جديدة
+   3) احتياطيًا: أيقونة التصنيف */
+const WORD_ICONS = {
+  "cybersecurity": "🛡️", "firewall": "🧱", "data breach": "🚨", "backup": "💾",
+  "dark web": "🕸️", "digital forensics": "🔍", "incident response": "🚑",
+  "threat intelligence": "🧠", "patch management": "🛠️",
+  "malware": "👾", "virus": "🦠", "worm": "🪱", "trojan horse": "🐴",
+  "ransomware": "🔒", "spyware": "🕵️", "adware": "📢", "keylogger": "⌨️",
+  "rootkit": "🌳", "botnet": "🤖",
+  "phishing": "🎣", "spear phishing": "🗡️", "ddos attack": "🌊",
+  "sql injection": "💉", "cross-site scripting": "📜", "zero-day": "⏳",
+  "social engineering": "🎭", "brute force attack": "💪",
+  "encryption": "🔐", "decryption": "🔓", "two-factor authentication": "✌️",
+  "password": "🔑", "vpn": "🕳️", "proxy server": "🤝", "biometrics": "👆",
+  "hacking": "💻", "ethical hacker": "🦸", "vulnerability": "🚪",
+  "exploit": "💥", "penetration testing": "🧪",
+  "intrusion detection system": "📡", "antivirus": "💊", "patch": "🩹"
+};
+// قواعد التخمين التلقائي لأي كلمة جديدة (فحص الكلمة الإنجليزية والعربية)
+const ICON_RULES = [
+  ["firewall", "جدار الحماية", "🧱"], ["wall", "جدار", "🧱"],
+  ["phish", "تصيد", "🎣"], ["ransom", "فدية", "💰"],
+  ["decrypt", "فك التشفير", "🔓"], ["encrypt", "تشفير", "🔐"], ["cipher", "تشفير", "🔐"],
+  ["password", "كلمة المرور", "🔑"], ["passphrase", "كلمة مرور", "🔑"],
+  ["auth", "مصادقة", "✌️"], ["key", "مفتاح", "🔑"], ["token", "رمز", "🎟️"],
+  ["hash", "تجزئة", "#️⃣"], ["biometric", "حيوية", "👆"], ["finger", "بصمة", "👆"],
+  ["vpn", "افتراضية خاصة", "🕳️"], ["tunnel", "نفق", "🕳️"], ["proxy", "وسيط", "🤝"],
+  ["ddos", "حجب الخدمة", "🌊"], ["flood", "إغراق", "🌊"], ["inject", "حقن", "💉"],
+  ["backup", "نسخة احتياطية", "💾"], ["restore", "استعادة", "💾"],
+  ["cloud", "سحابة", "☁️"], ["server", "خادم", "🖥️"], ["host", "استضافة", "🖥️"],
+  ["network", "شبكة", "🌐"], ["wifi", "واي فاي", "📶"], ["router", "موجه", "📶"],
+  ["mail", "بريد", "📧"], ["spam", "مزعجة", "📧"],
+  ["data", "بيانات", "🗄️"], ["database", "قواعد البيانات", "🗄️"],
+  ["breach", "تسريب", "🚨"], ["leak", "تسريب", "🚨"], ["alert", "تنبيه", "🚨"],
+  ["worm", "دودة", "🪱"], ["virus", "فيروس", "🦠"], ["trojan", "طروادة", "🐴"],
+  ["botnet", "بوت", "🤖"], ["bot", "بوت", "🤖"], ["spy", "تجسس", "🕵️"],
+  ["malware", "خبيثة", "👾"], ["bug", "خطأ برمجي", "🐛"],
+  ["rootkit", "روت", "🌳"], ["root", "جذر", "🌳"],
+  ["adware", "إعلانية", "📢"], ["ad", "إعلان", "📢"],
+  ["keylog", "ضربات المفاتيح", "⌨️"], ["keyboard", "لوحة المفاتيح", "⌨️"],
+  ["forensic", "جنائية", "🔍"], ["investigat", "تحقيق", "🔍"],
+  ["patch", "رقعة", "🩹"], ["update", "تحديث", "🔄"], ["upgrade", "ترقية", "🔄"],
+  ["penetration", "اختبار الاختراق", "🧪"], ["test", "اختبار", "🧪"],
+  ["exploit", "استغلال", "💥"], ["attack", "هجوم", "⚔️"], ["threat", "تهديد", "⚠️"],
+  ["vulnerab", "ثغرة", "🚪"], ["hijack", "اختطاف", "🚪"],
+  ["hack", "اختراق", "💻"], ["social", "اجتماعية", "🎭"], ["cookie", "كوكي", "🍪"],
+  ["scan", "فحص", "📡"], ["monitor", "مراقبة", "📡"], ["detect", "كشف", "📡"]
+];
+function iconForWord(w) {
+  const k = key(w.en);
+  if (WORD_ICONS[k]) return WORD_ICONS[k];
+  const s = k, sa = w.ar || "";
+  for (const [en, ar, ico] of ICON_RULES) if (s.includes(en) || sa.includes(ar)) return ico;
+  return iconFor(w.cat); // احتياطيًا: أيقونة التصنيف
+}
 
 /* لون كل تصنيف — يُستخدم لتلوين البطاقة (بطاقة بلون مختلف لكل تصنيف) */
 const CAT_COLORS = {
@@ -922,9 +1007,17 @@ function makeCard(w) {
   const wordAr = document.createElement("div"); wordAr.className = "word ar";
   wordAr.textContent = w.ar;
 
-  // الوجه العشوائي: حسب قرعة هذه البطاقة — الوش لغة والضهر الترجمة
-  if (card.dataset.face === "ar-front") { front.append(wordAr); back.append(wordEn); }
-  else { front.append(wordEn); back.append(wordAr); }
+  // أيقونة الكلمة: تربط الكلمة بصورة بصرية تساعد على الحفظ — تُختار تلقائيًا
+  const mkIcon = () => {
+    const d = document.createElement("div");
+    d.className = "word-icon"; d.textContent = iconForWord(w);
+    d.setAttribute("aria-hidden", "true");
+    return d;
+  };
+
+  // الوجه العشوائي: حسب قرعة هذه البطاقة — الوش لغة والضهر الترجمة (الأيقونة تحت الكلمة في الوجهين)
+  if (card.dataset.face === "ar-front") { front.append(wordAr, mkIcon()); back.append(wordEn, mkIcon()); }
+  else { front.append(wordEn, mkIcon()); back.append(wordAr, mkIcon()); }
   inner.append(front, back);
   card.append(inner);
 
@@ -1110,12 +1203,28 @@ const modalSubEl = document.querySelector("#overlay .modal-head .sub");
 const saveBtnEl = document.getElementById("saveBtn");
 let editTarget = null; // { k, isDefault } — عند التعديل، أو null عند الإضافة
 
+/* المعاينة الحية للأيقونة: بتتحدث مع كل حرف تكتبه — نفس القواعد اللي بتشتغل عند الحفظ */
+const ipIco = document.getElementById("ipIco");
+const ipTxt = document.getElementById("ipTxt");
+function updateIconPreview() {
+  const en = document.getElementById("enInput").value.trim();
+  const ar = document.getElementById("arInput").value.trim();
+  let cat = document.getElementById("catInput").value.trim();
+  if (!cat) cat = guessCategory(en, ar) || ""; // نفس تخمين التصنيف عند الحفظ
+  ipIco.textContent = (en || ar) ? iconForWord({ en, ar, cat }) : "🗂️";
+  ipTxt.textContent = t("iconPreview");
+}
+["enInput", "arInput", "catInput"].forEach(id =>
+  document.getElementById(id).addEventListener("input", updateIconPreview)
+);
+
 function openModal() {
   editTarget = null;
   modalTitleEl.textContent = t("modalTitle");
   modalSubEl.textContent = t("modalSub");
   saveBtnEl.textContent = t("save");
   overlay.classList.remove("hidden");
+  updateIconPreview();
   document.getElementById("enInput").focus();
 }
 // زر ✎ على البطاقة: نافذة التعديل معبأة بهذه الكلمة
@@ -1128,6 +1237,7 @@ function openEditModal(w, isDefault) {
   document.getElementById("arInput").value = w.ar;
   document.getElementById("catInput").value = w.cat;
   overlay.classList.remove("hidden");
+  updateIconPreview();
   document.getElementById("enInput").focus();
 }
 function closeModal() { overlay.classList.add("hidden"); }
