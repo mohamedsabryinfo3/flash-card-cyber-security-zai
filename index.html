@@ -272,6 +272,13 @@
   .card:hover .word-img-box img{transform:scale(1.05)}
   /* احتياطي بلا صورة: أيقونة SVG كبيرة في منطقة الصورة */
   .word-img-box svg{width:44%;height:44%;color:color-mix(in srgb, var(--cat) 55%, var(--text))}
+  /* مؤشر جلب الصورة: نبض خفيف فوق الأيقونة لحظة البحث عن صورة حقيقية */
+  .word-img-box.fetching::after{
+    content:"";position:absolute;inset:auto auto 10px 50%;width:26px;height:3px;margin-left:-13px;
+    border-radius:99px;background:color-mix(in srgb, var(--cat) 70%, var(--text));
+    animation:fetchPulse 1s ease-in-out infinite;
+  }
+  @keyframes fetchPulse{0%,100%{transform:scaleX(.35);opacity:.4}50%{transform:scaleX(1);opacity:1}}
   /* لوحة الكلمة المدمجة أسفل الوجه — ارتفاع نصها فقط مع حشوة صغيرة (مقصودة تكون قصيرة) */
   .word-panel{
     flex-shrink:0;
@@ -646,6 +653,7 @@ const I18N = {
     modalTitle: "➕ إضافة كلمة جديدة",
     modalSub: "ستُضاف فورًا في بداية القائمة وتُحفظ تلقائيًا في متصفحك.",
     iconPreview: "صورة المصطلح تُختار تلقائيًا من معنى الكلمة (صورة مدمجة أو من ويكيبيديا) — دي اللي هتظهر تحتها على البطاقة",
+    imgSearching: "جارٍ البحث عن صورة معبّرة عن الكلمة... ستظهر فورًا تلقائيًا",
     fEn: "الكلمة بالإنجليزية", fAr: "الترجمة العربية (تُترجم تلقائيًا لو تركتها فارغة)", fCat: "التصنيف (اختياري — يُحدد تلقائيًا)",
     phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
     save: "💾 حفظ الكلمة", cancel: "إلغاء",
@@ -717,6 +725,7 @@ const I18N = {
     modalTitle: "➕ Add New Word",
     modalSub: "It will appear at the top of the list instantly and save automatically in your browser.",
     iconPreview: "The term's image is chosen automatically from the word's meaning (embedded or fetched from Wikipedia) — this is what will appear under it on the card",
+    imgSearching: "Searching for a meaningful image for this word... it will appear automatically",
     fEn: "English word", fAr: "Arabic translation (auto-translated if left empty)", fCat: "Category (optional — auto-detected)",
     phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
     save: "💾 Save Word", cancel: "Cancel",
@@ -984,34 +993,134 @@ const IMG_CACHE_KEY = "cyberFlashcards_v1_imgs"; // مستقل عن STORAGE_KEY 
 let imgCache = {};
 try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY)) || {}; } catch (e) { imgCache = {}; }
 const imgFetched = new Set(); // كلمات جُرِّب جلب صورتها في هذه الجلسة
+const imgPending = new Map(); // عمليات جلب جارية: مفتاح → وعد (لا تُكرَّر الطلبات لنفس الكلمة)
+/* طابور جلب مهذّب: ويكيميديا يرفض الإفراط (429) — طلب واحد كل 1.2 ثانية كحد أقصى،
+   والبطاقات بلا كاش تُجلب بحد أقصى 3 كلمات في الخلفية عند كل عرض (وليس الكل دفعة واحدة) */
+const imgQueue = [];
+let imgBusy = false;
+function enqueueImg(en) {
+  if (!imgQueue.includes(en)) imgQueue.push(en);
+  pumpImgQueue();
+}
+async function pumpImgQueue() {
+  if (imgBusy) return;
+  imgBusy = true;
+  try {
+    while (imgQueue.length) {
+      const en = imgQueue.shift();
+      const k = key(en);
+      if (wordImage(k)) continue;
+      try { await fetchWordImage(en); } catch (e) { /* نكمل الطابور */ }
+      // فشلت كل المصادر؟ ارفع مؤشر النبض عن بطاقاتها — وأعد جدولة محاولة واحدة بعد 30 ثانية
+      // (الحجب المؤقت 429 من ويكيميديا يزول عادة خلال ثوانٍ إلى دقيقة)
+      const kk = key(en);
+      if (!wordImage(kk)) {
+        document.querySelectorAll('.card[data-k="' + CSS.escape(kk) + '"] .word-img-box').forEach(b => b.classList.remove("fetching"));
+        if (!imgRetryTimers.has(kk)) {
+          const tm = setTimeout(() => {
+            imgRetryTimers.delete(kk);
+            imgFetched.delete(kk);
+            enqueueImg(en);
+          }, 30000);
+          imgRetryTimers.set(kk, tm);
+        }
+      }
+      await new Promise(r => setTimeout(r, 1200)); // مهلة بين الطلبات حتى لا نُحجب (429)
+    }
+  } finally { imgBusy = false; }
+}
+const imgRetryTimers = new Map(); // مؤقتات إعادة المحاولة المؤجلة (مفتاح → مؤقت)
 function wordImage(k) { return WORD_IMAGES[k] || imgCache[k] || null; }
 function cacheWordImg(k, url) {
   imgCache[k] = url;
   try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch (e) { /* التخزين غير متاح */ }
 }
-// جلب صورة تعكس معنى المصطلح تلقائيًا (ويكيبيديا: ملخص الصفحة → البحث → DuckDuckGo كاحتياطي ثالث)
-// أي صورة تفشل في التحميل داخل البطاقة تُمحى من الكاش وتعود الأيقونة المعبرة بدلًا منها
+// الجلب الموحد: طلب واحد لكل كلمة تتشاركه المعاينة والبطاقات — لا ازدواج ولا ضياع فرص
+function fetchWordImage(en) {
+  const k = key(en);
+  if (wordImage(k)) return Promise.resolve(wordImage(k));
+  if (imgPending.has(k)) return imgPending.get(k);
+  const p = fetchWikiThumb(en).then(u => {
+    imgPending.delete(k);
+    if (u) { cacheWordImg(k, u); applyWordImgToCards(k, u); }
+    else imgFetched.delete(k); // فشلت؟ اسمح بمحاولة جديدة في العرض القادم
+    return u;
+  });
+  imgPending.set(k, p);
+  return p;
+}
+// جلب صورة تعكس معنى المصطلح تلقائيًا — سلسلة متعددة الطبقات:
+// 1) ملخص ويكيبيديا المباشر  2) بحث ويكيبيديا بسياق "computer security" (يحل صفحات التوضيح
+//    والمصطلحات المبهمة مثل Factor/Revoked)  3) بحث ويكيميديا كومنز بالسياق ذاته
+// 4) DuckDuckGo. والصورة تُقبل فقط إذا حمُلت فعلًا (اختبار Image حقيقي) قبل عرضها.
+// أي صورة تفشل داخل البطاقة تُمحى من الكاش وتعود الأيقونة المعبرة بدلًا منها
+function imgProbe(url) {
+  return new Promise(res => {
+    const im = new Image();
+    const to = setTimeout(() => { im.src = ""; res(null); }, 9000);
+    im.onload = () => { clearTimeout(to); res(url); };
+    im.onerror = () => { clearTimeout(to); res(null); };
+    im.referrerPolicy = "no-referrer";
+    im.src = url;
+  });
+}
 async function fetchWikiThumb(en) {
-  const tries = [
-    "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(en),
-    "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
-      encodeURIComponent(en) + "&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=320&format=json&origin=*",
-    "https://api.duckduckgo.com/?q=" + encodeURIComponent(en) + "&format=json&no_html=1&skip_disambig=1"
+  const ctx = en + " computer security";
+  // عناوين عامة تظهر أولًا في أي بحث بالسياق الأمني وتعطي نفس الصورة للجميع — تُستبعد
+  const GENERIC = /^(computer security|information security|cybersecurity|security|authentication)$/i;
+  const steps = [
+    // 1) ملخص الصفحة المباشر (كلمات لها صفحة ويكيبيديا واضحة)
+    { url: "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(en), kind: "summary" },
+    // 2) بحث ويكيبيديا بالسياق الأمني — نتائج متعددة نستبعد منها العامة، وأول صورة مميزة تفوز
+    { url: "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+        encodeURIComponent(ctx) + "&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*", kind: "search" },
+    // 3) بحث ويكيميديا كومنز (صور حرة مباشرة بالسياق الأمني)
+    { url: "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+        encodeURIComponent(en + " security") + "&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=400&format=json&origin=*", kind: "commons" },
+    // 4) DuckDuckGo (أيقونة موضوع أو صورة نتيجة)
+    { url: "https://api.duckduckgo.com/?q=" + encodeURIComponent(ctx) + "&format=json&no_html=1&skip_disambig=1", kind: "ddg" },
+    // 5) Openverse (صور مفتوحة — احتياطي عند حجب ويكيميديا 429)
+    { url: "https://api.openverse.org/v1/images/?q=" + encodeURIComponent(ctx) + "&page_size=5&license_type=all", kind: "openverse" }
   ];
-  for (const url of tries) {
+  for (const st of steps) {
     try {
-      const r = await fetch(url);
+      const r = await fetch(st.url);
       if (!r.ok) continue;
       const j = await r.json();
-      // ملخص ويكيبيديا أو DuckDuckGo: حقل thumbnail.source المباشر
-      if (j.thumbnail && j.thumbnail.source) return j.thumbnail.source;
-      // نتيجة بحث ويكيبيديا: أول صفحة بها صورة مصغرة
-      const ps = j.query && j.query.pages;
-      if (ps) for (const p of Object.values(ps)) if (p.thumbnail && p.thumbnail.source) return p.thumbnail.source;
-      // DuckDuckGo: Image أو RelatedTopics
-      if (j.Image) return /^https?:/.test(j.Image) ? j.Image : "https://duckduckgo.com" + j.Image;
-      if (j.RelatedTopics) for (const t of j.RelatedTopics)
-        if (t.Icon && t.Icon.URL && t.Text) return /^https?:/.test(t.Icon.URL) ? t.Icon.URL : "https://duckduckgo.com" + t.Icon.URL;
+      let cands = [];
+      if (st.kind === "summary" && j.thumbnail && j.thumbnail.source) cands = [j.thumbnail.source];
+      if (st.kind === "search") {
+        const ps = j.query && j.query.pages;
+        // نرتب حسب فهرس البحث (الأكثر صلة أولًا) ونستبعد العناوين العامة بلا صورة مميزة
+        if (ps) {
+          const sorted = Object.values(ps).sort((a, b) => (a.index || 99) - (b.index || 99));
+          for (const p of sorted)
+            if (p.thumbnail && p.thumbnail.source && !GENERIC.test(p.title || "")) cands.push(p.thumbnail.source);
+        }
+      }
+      if (st.kind === "commons") {
+        const ps = j.query && j.query.pages;
+        if (ps) {
+          const sorted = Object.values(ps).sort((a, b) => (a.index || 99) - (b.index || 99));
+          for (const p of sorted) {
+            const ii = p.imageinfo && p.imageinfo[0];
+            // صور فقط (لا SVG مخططات معقدة) بحجم معقول
+            if (ii && ii.thumburl && /image\/(jpeg|png|webp)/.test(ii.mime || "")) cands.push(ii.thumburl);
+          }
+        }
+      }
+      if (st.kind === "ddg") {
+        if (j.Image) cands.push(/^https?:/.test(j.Image) ? j.Image : "https://duckduckgo.com" + j.Image);
+        if (j.RelatedTopics) for (const tp of j.RelatedTopics)
+          if (tp.Icon && tp.Icon.URL) cands.push(/^https?:/.test(tp.Icon.URL) ? tp.Icon.URL : "https://duckduckgo.com" + tp.Icon.URL);
+      }
+      if (st.kind === "openverse" && Array.isArray(j.results))
+        for (const it of j.results) if (it.url && /^https?:/.test(it.url)) cands.push(it.url);
+      // أول صورة تحمُل فعلًا هي الفائزة
+      for (const c of cands) {
+        const ok = await imgProbe(c);
+        if (ok) return ok;
+      }
     } catch (e) { /* غير متصل — نجرّب المصدر التالي */ }
   }
   return null;
@@ -1019,6 +1128,7 @@ async function fetchWikiThumb(en) {
 // استبدال منطقة الصورة بصورة المصطلح المجوبة في كل بطاقات هذه الكلمة (وش وضهر)
 function applyWordImgToCards(k, url) {
   document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-img-box').forEach(b => {
+    b.classList.remove("fetching"); // وصلت الصورة — يُرفع مؤشر البحث
     b.innerHTML = '<img src="' + url + '" alt="" loading="lazy"' +
       ' onerror="this.closest(\'.word-img-box\').innerHTML=b.dataset.fallback||\'\'; this.remove();">';
   });
@@ -1170,6 +1280,8 @@ function makeCard(w) {
       ? '<img src="' + img + '" alt="" loading="lazy"' +
         ' onerror="this.closest(\'.word-img-box\').innerHTML=this.closest(\'.word-img-box\').dataset.fallback; this.remove();">'
       : fallbackSVG;
+    // لا صورة بعد؟ نبض خفيف يوضح أن البحث عن صورة جارٍ (تُبدَّل بالصورة فور جاهزيتها)
+    if (!img) box.classList.add("fetching");
     return box;
   };
 
@@ -1207,14 +1319,11 @@ function makeCard(w) {
   ed.addEventListener("click", e => { e.stopPropagation(); openEditModal(w, isDefault); });
   card.append(ed);
 
-  // كلمة جديدة بلا صورة؟ تُجلب صورتها من ويكيبيديا تلقائيًا وتُحفظ في المتصفح
-  // (تُعاد المحاولة عند كل عرض للبطاقة طالما لم تُخزَّن صورة ناجحة — لا تضيع بفشل واحد)
+  // كلمة جديدة بلا صورة؟ تُجلب صورتها تلقائيًا عبر الطابور المهذّب (حد 429 لتدفّق الطلبات)
+  // — المعاينة في نافذة الإضافة تجلب فورًا بلا انتظار (أولوية)، والبطاقات عبر الطابور
   if (!wordImage(k) && !imgFetched.has(k)) {
-    fetchWikiThumb(w.en).then(u => {
-      if (!u) { imgFetched.delete(k); return; } // فشلت؟ اسمح بمحاولة جديدة في العرض القادم
-      cacheWordImg(k, u);
-      applyWordImgToCards(k, u);
-    });
+    imgFetched.add(k);
+    enqueueImg(w.en);
   }
 
   // الضغط على البطاقة → قلب للوجه الخلفي (يشمل اللمس) — ما لم تكن نقرة نهاية سحب
@@ -1400,15 +1509,15 @@ function updateIconPreview() {
   const img = en && wordImage(k);
   if (img) { setPreviewImg(img); ipTxt.textContent = t("iconPreview"); return; }
   setPreviewSvg((en || ar) ? iconForWord({ en, ar, cat }) : "layers");
-  ipTxt.textContent = t("iconPreview");
+  ipTxt.textContent = en ? t("imgSearching") : t("iconPreview");
   if (!en) return;
-  // كلمة جديدة؟ صورتها من ويكيبيديا تظهر في المعاينة فور جاهزتها — وأي بطاقة لنفس الكلمة تتحدث كذلك
-  // (لا تُعتبر "مجربة" إلا بعد نجاح الجلب، فتُعاد المحاولة تلقائيًا)
-  fetchWikiThumb(en).then(u => {
+  // كلمة جديدة؟ صورتها تظهر في المعاينة فور جاهزيتها — والجلب الموحد يتكفل بتحديث البطاقات أيضًا
+  fetchWordImage(en).then(u => {
     if (!u || my !== previewToken) return;
-    cacheWordImg(k, u);
-    if (key(document.getElementById("enInput").value.trim()) === k) setPreviewImg(u);
-    applyWordImgToCards(k, u);
+    if (key(document.getElementById("enInput").value.trim()) === k) {
+      setPreviewImg(u);
+      ipTxt.textContent = t("iconPreview");
+    }
   });
 }
 ["enInput", "arInput", "catInput"].forEach(id =>
