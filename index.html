@@ -260,12 +260,20 @@
   .card:hover .face{border-color:var(--cat)}
   .face.back{transform:rotateY(180deg)}
   .word{overflow-wrap:anywhere}
+  /* بادج الأيقونة الدائري: يتشبع بلون تصنيف الكارت عبر currentColor */
   .word-icon{
-    font-size:clamp(1.7rem,4vw,2.4rem);line-height:1;
-    filter:drop-shadow(0 2px 4px color-mix(in srgb, var(--cat) 45%, transparent));
-    transition:transform .25s;
+    width:clamp(40px,7vw,48px);height:clamp(40px,7vw,48px);flex-shrink:0;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--cat) 13%, transparent);
+    border:1.5px solid color-mix(in srgb, var(--cat) 38%, var(--border));
+    color:color-mix(in srgb, var(--cat) 50%, var(--text));
+    transition:transform .25s, box-shadow .25s;
   }
-  .card:hover .word-icon{transform:scale(1.18) rotate(-4deg)}
+  .word-icon svg{width:54%;height:54%}
+  .card:hover .word-icon{
+    transform:scale(1.12) rotate(-3deg);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--cat) 22%, transparent);
+  }
   /* معاينة حية للأيقونة داخل نافذة الإضافة/التعديل */
   .icon-preview{
     display:flex;align-items:center;gap:12px;margin-top:2px;
@@ -274,9 +282,13 @@
     border:1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
   }
   .icon-preview .ip-ico{
-    font-size:1.9rem;line-height:1;flex-shrink:0;
-    filter:drop-shadow(0 2px 5px color-mix(in srgb, var(--accent) 40%, transparent));
+    width:46px;height:46px;flex-shrink:0;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--accent) 14%, transparent);
+    border:1.5px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+    color:var(--accent);
   }
+  .icon-preview .ip-ico svg{width:24px;height:24px}
   .icon-preview .ip-txt{font-size:.82rem;color:var(--muted);line-height:1.6}
   .word.en{
     direction:ltr;letter-spacing:.3px;line-height:1.35;color:var(--text);
@@ -662,7 +674,7 @@ const I18N = {
       "🔊 اضغط زر 🔊 على البطاقة لسماع نطق الكلمة بالإنجليزية — والضغط على البطاقة نفسها يقلبها للترجمة.",
       "🎨 اضغط أيقونة 🎨 بالأعلى لاختيار تصميم الموقع: نهار فاتح، سايبر داكن، ماتريكس، محيط، أو غروب دافئ — واختيارك يُحفظ.",
       "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
-      "🖼️ كل بطاقة عليها أيقونة تعبيرية تحت الكلمة (Firewall 🧱، Phishing 🎣، VPN 🕳️...) لتربط الكلمة بصورة في ذاكرتك — وتُختار تلقائيًا لأي كلمة جديدة تضيفها من كلماتها نفسها، وتتحدث تلقائيًا عند التعديل.",
+      "🖼️ كل بطاقة عليها أيقونة SVG مرسومة خصيصًا للمصطلح تحت الكلمة (جدار الحماية بحائط ونار، التصيّد بخط صيد، VPN بنفق...) لتربط المصطلح بصورة فريدة في ذاكرتك — لا تتكرر الأيقونة بين مصطلحين، وتُختار تلقائيًا لأي كلمة جديدة تضيفها من كلماتها نفسها، وتتحدث تلقائيًا عند التعديل.",
       "➕ أي كلمة تضيفها تظهر فورًا في بداية القائمة (حتى في الترتيب المحفوظ)، وتُترجم وتُصنَّف تلقائيًا (الترجمة تحتاج إنترنت).",
       "↕️ زر (تعديل الترتيب): يدخل وضع السحب — اسحب أي بطاقة لمكانها ثم اضغط (إنهاء الترتيب) فيُحفظ ترتيبك في (ترتيبي) ويخرج من وضع السحب تلقائيًا. وزر (ترتيبي) يعرض ترتيبك المحفوظ في أي وقت.",
       "✏️ زر ✎ على البطاقة يفتح نافذة تعديل الكلمة (الإنجليزية والعربية والتصنيف) — لتصحيح أي كلمة مكتوبة خطأ، والتعديل يُحفظ تلقائيًا.",
@@ -733,7 +745,7 @@ const I18N = {
       "🔊 Press the 🔊 button on a card to hear the English pronunciation — clicking the card itself flips it to the translation.",
       "🎨 Press the 🎨 icon above to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
       "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
-      "🖼️ Every card shows an icon under the word (Firewall 🧱, Phishing 🎣, VPN 🕳️...) to link the word with a picture in your memory — chosen automatically for any new word from its own letters, and it updates automatically when you edit.",
+      "🖼️ Every card shows a custom-drawn SVG icon under the word, designed specifically for that term (a wall with flame for Firewall, a fishing hook for Phishing, a tunnel for VPN...) to link each term with a unique picture in your memory — icons never repeat between terms, chosen automatically for any new word from its own letters, and it updates automatically when you edit.",
       "➕ Any word you add appears instantly at the top of the list (even in your saved order), auto-translated and auto-categorized (translation needs internet).",
       "↕️ (Reorder) enters drag mode — drag any card to its place then press (Finish reordering): your order is saved in (My order) and drag mode exits automatically. (My order) shows your saved order anytime.",
       "✏️ The ✎ button on a card opens the edit window (English, Arabic and category) — fix any mistyped word; changes save automatically.",
@@ -826,62 +838,128 @@ const CAT_ICONS = {
 };
 const iconFor = c => CAT_ICONS[c] || "🗂️";
 
-/* ================= أيقونة الكلمة (ربط بصري يساعد على الحفظ) =================
-   أيقونة تعبيرية صغيرة تحت الكلمة على البطاقة — تُختار تلقائيًا:
-   1) خريطة دقيقة للكلمات الافتراضية  2) قواعد كلمات مفتاحية لأي كلمة جديدة
+/* ================= مكتبة أيقونات SVG احترافية لكل مصطلح =================
+   كل مصطلح له أيقونة SVG مرسومة خصيصًا له — ستايل موحد (24×24، خطوط، currentColor)
+   فتتشبع بلون التصنيف على البطاقة. تُختار تلقائيًا:
+   1) خريطة دقيقة للكلمات الافتراضية (42 أيقونة فريدة، لا تتكرر بين المصطلحات)
+   2) قواعد كلمات مفتاحية لأي كلمة جديدة
    3) احتياطيًا: أيقونة التصنيف */
-const WORD_ICONS = {
-  "cybersecurity": "🛡️", "firewall": "🧱", "data breach": "🚨", "backup": "💾",
-  "dark web": "🕸️", "digital forensics": "🔍", "incident response": "🚑",
-  "threat intelligence": "🧠", "patch management": "🛠️",
-  "malware": "👾", "virus": "🦠", "worm": "🪱", "trojan horse": "🐴",
-  "ransomware": "🔒", "spyware": "🕵️", "adware": "📢", "keylogger": "⌨️",
-  "rootkit": "🌳", "botnet": "🤖",
-  "phishing": "🎣", "spear phishing": "🗡️", "ddos attack": "🌊",
-  "sql injection": "💉", "cross-site scripting": "📜", "zero-day": "⏳",
-  "social engineering": "🎭", "brute force attack": "💪",
-  "encryption": "🔐", "decryption": "🔓", "two-factor authentication": "✌️",
-  "password": "🔑", "vpn": "🕳️", "proxy server": "🤝", "biometrics": "👆",
-  "hacking": "💻", "ethical hacker": "🦸", "vulnerability": "🚪",
-  "exploit": "💥", "penetration testing": "🧪",
-  "intrusion detection system": "📡", "antivirus": "💊", "patch": "🩹"
+const ICONS = {
+  /* --- عام --- */
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  firewall: '<path d="M12 3.5c1.5 1.2 2.2 2.6 2.2 4.2A2.2 2.2 0 0 1 12 10a2.2 2.2 0 0 1-2.2-2.3c0-1.6.7-3 2.2-4.2z"/><rect x="3" y="13" width="18" height="8" rx="1"/><path d="M3 17h18M8 13v4M14 13v4M5 17v4M11 17v4M17 17v4"/>',
+  dbbreach: '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v5.5c0 1.4 3.1 2.5 7 2.5 1.6 0 3.1-.2 4.3-.5"/><path d="M5 11v6c0 1.4 3.1 2.5 7 2.5 1.2 0 2.3-.1 3.3-.3"/><path d="M15.5 13.5l3 2-2 1.8 2.8 2.4"/><circle cx="20.2" cy="16" r="1"/>',
+  backup: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-7H7v7M7 3v5h8"/>',
+  darkweb: '<path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7"/><path d="M12 7.5l3.1 1.4L16.5 12l-1.4 3.1L12 16.5 8.9 15.1 7.5 12l1.4-3.1z"/><path d="M12 3.5l6 2.5 2.5 6-2.5 6-6 2.5-6-2.5L3.5 12 6 6z"/>',
+  forensics: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 11.5c1.5 1.2 3.5 1.2 5 0"/><path d="M8 8.5c1.5-1.2 3.5-1.2 5 0"/>',
+  incident: '<path d="M12 2v1.5"/><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
+  threatintel: '<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.2"/>',
+  patchmgmt: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  /* --- برمجيات خبيثة --- */
+  malware: '<path d="M8 11a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0z"/><path d="M9.5 7.5A2.5 2.5 0 0 1 12 5a2.5 2.5 0 0 1 2.5 2.5"/><path d="M10.5 5.2L9 3M13.5 5.2L15 3"/><path d="M8 12H5M8 15.5H5.5M16 12h3M16 15.5h2.5"/><path d="M12 7.5v11"/>',
+  virus: '<circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 7.5V3.5M12 20.5v-4M7.5 12h-4M20.5 12h-4M8.6 8.6L5.8 5.8M18.2 18.2l-2.8-2.8M15.4 8.6l2.8-2.8M5.8 18.2l2.8-2.8"/><path d="M12 3.5v.01M12 20.5v.01M3.5 12h.01M20.5 12h.01M5.8 5.8v.01M18.2 18.2v.01M18.2 5.8v.01M5.8 18.2v.01"/>',
+  worm: '<path d="M4.5 20.5C2.5 15 6 12.5 10.5 12.5c3.5 0 6-1.5 6-4.5C16.5 5 14 3.5 11 3.5"/><circle cx="9" cy="3.5" r="1.8"/><path d="M8 13.5l-.6 2.8M11.5 12.5l-.3 2.9M14.8 10.8l.6 2.4"/><path d="M3 20.5h5"/>',
+  trojan: '<path d="M5 21h14M7 21v-2.5c0-2 .8-3.2 2.2-4L7.5 11 11 7l1.5 1L14.5 6c1.2.2 2 1.2 1.8 2.3L16 10c1.8 1.6 3 3.8 3 6v5"/><path d="M10.5 8.8l1.2 1.4"/>',
+  ransomware: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M14.3 13.7c-.3-.7-1.1-1.1-2.3-1.1-1.4 0-2.3.6-2.3 1.5 0 2.1 4.7 1.1 4.7 3.2 0 .9-1 1.5-2.4 1.5-1.3 0-2.2-.5-2.5-1.3"/><path d="M12 11.6v7"/>',
+  spyware: '<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  adware: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  keylogger: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M12 6.5c0-2 2-2 3-2.5"/><path d="M6 10.5h.01M9.5 10.5h.01M13 10.5h.01M16.5 10.5h.01M6 13h.01M9.5 13h.01M13 13h.01M16.5 13h.01M8 15.5h8"/>',
+  rootkit: '<path d="M12 12V4"/><path d="M12 6.5L8.5 3M12 6.5L15.5 3"/><path d="M3 12h18"/><path d="M12 12v3.5"/><path d="M12 15.5L8.5 19.5M12 15.5l3.5 4M12 15.5V21"/>',
+  botnet: '<rect x="5" y="8.5" width="14" height="9.5" rx="2"/><path d="M12 8.5V5.5"/><circle cx="12" cy="4.5" r="1"/><path d="M9 12.5h.01M15 12.5h.01M9 15.5h6"/><path d="M5 13.5H3.5M19 13.5h1.5"/><circle cx="2.8" cy="13.5" r=".8"/><circle cx="21.2" cy="13.5" r=".8"/>',
+  /* --- هجمات --- */
+  phishing: '<path d="M17 4v9.5a5 5 0 0 1-10 0V11"/><path d="M7 11l-1.8 1.6"/><circle cx="17" cy="2.5" r="1.2"/>',
+  spearpish: '<circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="3.5"/><path d="M11 13L20 4M20 4h-4M20 4v4"/>',
+  ddos: '<path d="M17.5 16H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/><path d="M8 22v-2.5M6.8 20.7L8 19.5l1.2 1.2M12 22v-3M10.8 20.2L12 19l1.2 1.2M16 22v-2.5M14.8 20.7L16 19.5l1.2 1.2"/>',
+  sqlinj: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+  xss: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+  zeroday: '<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4-4.4A2 2 0 0 1 7 6.2V2M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4 4.4a2 2 0 0 1 .6 1.4V22"/>',
+  socialeng: '<path d="M4.5 4h10A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9.5L6 16v-3H4.5A1.5 1.5 0 0 1 3 11.5v-6A1.5 1.5 0 0 1 4.5 4z"/><path d="M7 8.2c.6.8 1.9.8 2.5 0"/><path d="M17 9.5h2A1.5 1.5 0 0 1 20.5 11v4.5A1.5 1.5 0 0 1 19 17h-1v2.5L15.5 17H14"/>',
+  brute: '<path d="M6.5 7v10M4 8.5v7M17.5 7v10M20 8.5v7M6.5 12h11M2 12h2M20 12h2"/>',
+  /* --- تشفير ومصادقة --- */
+  encryption: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="15.5" r="1.4"/><path d="M12 16.9V19"/>',
+  decryption: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/><circle cx="12" cy="15.5" r="1.4"/><path d="M12 16.9V19"/>',
+  twofactor: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><path d="M9.5 10.5l2 2 3.5-3.5"/>',
+  password: '<circle cx="8" cy="16" r="4"/><path d="M10.8 13.2L21 3"/><path d="M17.5 6.5l2 2M14.5 9.5l2 2"/>',
+  vpn: '<path d="M3 21v-9a9 9 0 0 1 18 0v9"/><path d="M8 21v-6.5a4 4 0 0 1 8 0V21"/><path d="M12 16.5V19M12 12v1.5"/>',
+  proxy: '<circle cx="4.5" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/><path d="M12 8.5L14.5 12 12 15.5 9.5 12z"/><path d="M6.5 12h3M14.5 12h3"/>',
+  biometrics: '<path d="M12 11.5c0 3-.4 5.2-1.4 7.3"/><path d="M8.5 12c0-2 1.6-3.6 3.5-3.6s3.5 1.6 3.5 3.6c0 1.4-.1 2.7-.4 3.9"/><path d="M5.8 10.5A6.5 6.5 0 0 1 12 6.5c3.6 0 6.5 2.9 6.5 6.5 0 .8 0 1.6-.2 2.4"/><path d="M5.5 14.5c0 1.2.2 2.4.6 3.5"/>',
+  /* --- اختراق وأدوات --- */
+  hacking: '<rect x="4" y="4.5" width="16" height="10.5" rx="1.5"/><path d="M2 19h20"/><path d="M7.5 8l2 1.8-2 1.8M12.5 12h4"/>',
+  ethical: '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 11.5l2.2 2.2L15.5 9"/>',
+  vulnerability: '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 6.5L10 9.5l3 2-2.5 4"/>',
+  exploit: '<path d="M13 2.5L4.5 14H11l-1 7.5L18.5 10H12z"/>',
+  pentest: '<rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13l2.2 2.2L15.5 10.8"/>',
+  ids: '<circle cx="12" cy="17" r="1.2"/><path d="M8.5 13.5a5 5 0 0 1 7 0"/><path d="M6 11a8.5 8.5 0 0 1 12 0"/><path d="M3.5 8.5a12 12 0 0 1 17 0"/>',
+  antivirus: '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8.5v7M8.5 12h7"/>',
+  patch: '<g transform="rotate(45 12 12)"><rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M9.5 11h.01M12 11h.01M14.5 11h.01M9.5 13h.01M12 13h.01M14.5 13h.01"/></g>',
+  /* --- احتياطي التصنيفات --- */
+  layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/>',
+  bomb: '<circle cx="10.5" cy="14" r="6"/><path d="M14.8 9.8L18 6.5"/><path d="M17.8 6.2L20 4M20.5 7.5H22M17 4.5V3"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/>'
+};
+const CAT_ICON_IDS = {
+  "عام": "layers", "برمجيات خبيثة": "malware", "هجمات": "bomb",
+  "تشفير ومصادقة": "encryption", "اختراق وأدوات": "terminal"
+};
+// خريطة دقيقة: كل مصطلح افتراضي → أيقونته الفريدة المرسومة خصيصًا له
+const WORD_ICON_IDS = {
+  "cybersecurity": "shield", "firewall": "firewall", "data breach": "dbbreach",
+  "backup": "backup", "dark web": "darkweb", "digital forensics": "forensics",
+  "incident response": "incident", "threat intelligence": "threatintel", "patch management": "patchmgmt",
+  "malware": "malware", "virus": "virus", "worm": "worm", "trojan horse": "trojan",
+  "ransomware": "ransomware", "spyware": "spyware", "adware": "adware", "keylogger": "keylogger",
+  "rootkit": "rootkit", "botnet": "botnet",
+  "phishing": "phishing", "spear phishing": "spearpish", "ddos attack": "ddos",
+  "sql injection": "sqlinj", "cross-site scripting": "xss", "zero-day": "zeroday",
+  "social engineering": "socialeng", "brute force attack": "brute",
+  "encryption": "encryption", "decryption": "decryption", "two-factor authentication": "twofactor",
+  "password": "password", "vpn": "vpn", "proxy server": "proxy", "biometrics": "biometrics",
+  "hacking": "hacking", "ethical hacker": "ethical", "vulnerability": "vulnerability",
+  "exploit": "exploit", "penetration testing": "pentest",
+  "intrusion detection system": "ids", "antivirus": "antivirus", "patch": "patch"
 };
 // قواعد التخمين التلقائي لأي كلمة جديدة (فحص الكلمة الإنجليزية والعربية)
 const ICON_RULES = [
-  ["firewall", "جدار الحماية", "🧱"], ["wall", "جدار", "🧱"],
-  ["phish", "تصيد", "🎣"], ["ransom", "فدية", "💰"],
-  ["decrypt", "فك التشفير", "🔓"], ["encrypt", "تشفير", "🔐"], ["cipher", "تشفير", "🔐"],
-  ["password", "كلمة المرور", "🔑"], ["passphrase", "كلمة مرور", "🔑"],
-  ["auth", "مصادقة", "✌️"], ["key", "مفتاح", "🔑"], ["token", "رمز", "🎟️"],
-  ["hash", "تجزئة", "#️⃣"], ["biometric", "حيوية", "👆"], ["finger", "بصمة", "👆"],
-  ["vpn", "افتراضية خاصة", "🕳️"], ["tunnel", "نفق", "🕳️"], ["proxy", "وسيط", "🤝"],
-  ["ddos", "حجب الخدمة", "🌊"], ["flood", "إغراق", "🌊"], ["inject", "حقن", "💉"],
-  ["backup", "نسخة احتياطية", "💾"], ["restore", "استعادة", "💾"],
-  ["cloud", "سحابة", "☁️"], ["server", "خادم", "🖥️"], ["host", "استضافة", "🖥️"],
-  ["network", "شبكة", "🌐"], ["wifi", "واي فاي", "📶"], ["router", "موجه", "📶"],
-  ["mail", "بريد", "📧"], ["spam", "مزعجة", "📧"],
-  ["data", "بيانات", "🗄️"], ["database", "قواعد البيانات", "🗄️"],
-  ["breach", "تسريب", "🚨"], ["leak", "تسريب", "🚨"], ["alert", "تنبيه", "🚨"],
-  ["worm", "دودة", "🪱"], ["virus", "فيروس", "🦠"], ["trojan", "طروادة", "🐴"],
-  ["botnet", "بوت", "🤖"], ["bot", "بوت", "🤖"], ["spy", "تجسس", "🕵️"],
-  ["malware", "خبيثة", "👾"], ["bug", "خطأ برمجي", "🐛"],
-  ["rootkit", "روت", "🌳"], ["root", "جذر", "🌳"],
-  ["adware", "إعلانية", "📢"], ["ad", "إعلان", "📢"],
-  ["keylog", "ضربات المفاتيح", "⌨️"], ["keyboard", "لوحة المفاتيح", "⌨️"],
-  ["forensic", "جنائية", "🔍"], ["investigat", "تحقيق", "🔍"],
-  ["patch", "رقعة", "🩹"], ["update", "تحديث", "🔄"], ["upgrade", "ترقية", "🔄"],
-  ["penetration", "اختبار الاختراق", "🧪"], ["test", "اختبار", "🧪"],
-  ["exploit", "استغلال", "💥"], ["attack", "هجوم", "⚔️"], ["threat", "تهديد", "⚠️"],
-  ["vulnerab", "ثغرة", "🚪"], ["hijack", "اختطاف", "🚪"],
-  ["hack", "اختراق", "💻"], ["social", "اجتماعية", "🎭"], ["cookie", "كوكي", "🍪"],
-  ["scan", "فحص", "📡"], ["monitor", "مراقبة", "📡"], ["detect", "كشف", "📡"]
+  ["firewall", "جدار الحماية", "firewall"], ["wall", "جدار", "firewall"],
+  ["phish", "تصيد", "phishing"], ["spear", "مستهدف", "spearpish"],
+  ["ransom", "فدية", "ransomware"], ["decrypt", "فك التشفير", "decryption"],
+  ["encrypt", "تشفير", "encryption"], ["cipher", "تشفير", "encryption"],
+  ["password", "كلمة المرور", "password"], ["passphrase", "كلمة مرور", "password"],
+  ["auth", "مصادقة", "twofactor"], ["key", "مفتاح", "password"], ["token", "رمز", "password"],
+  ["hash", "تجزئة", "encryption"], ["biometric", "حيوية", "biometrics"], ["finger", "بصمة", "biometrics"],
+  ["vpn", "افتراضية خاصة", "vpn"], ["tunnel", "نفق", "vpn"], ["proxy", "وسيط", "proxy"],
+  ["ddos", "حجب الخدمة", "ddos"], ["flood", "إغراق", "ddos"], ["inject", "حقن", "sqlinj"],
+  ["backup", "نسخة احتياطية", "backup"], ["restore", "استعادة", "backup"],
+  ["cloud", "سحابة", "layers"], ["server", "خادم", "terminal"], ["host", "استضافة", "terminal"],
+  ["network", "شبكة", "botnet"], ["wifi", "واي فاي", "ids"], ["router", "موجه", "ids"],
+  ["mail", "بريد", "adware"], ["spam", "مزعجة", "adware"],
+  ["data", "بيانات", "dbbreach"], ["database", "قواعد البيانات", "dbbreach"],
+  ["breach", "تسريب", "dbbreach"], ["leak", "تسريب", "dbbreach"], ["alert", "تنبيه", "incident"],
+  ["worm", "دودة", "worm"], ["virus", "فيروس", "virus"], ["trojan", "طروادة", "trojan"],
+  ["botnet", "بوت", "botnet"], ["bot", "بوت", "botnet"], ["spy", "تجسس", "spyware"],
+  ["malware", "خبيثة", "malware"], ["bug", "خطأ برمجي", "malware"],
+  ["rootkit", "روت", "rootkit"], ["root", "جذر", "rootkit"],
+  ["adware", "إعلانية", "adware"], ["ad", "إعلان", "adware"],
+  ["keylog", "ضربات المفاتيح", "keylogger"], ["keyboard", "لوحة المفاتيح", "keylogger"],
+  ["forensic", "جنائية", "forensics"], ["investigat", "تحقيق", "forensics"],
+  ["patch", "رقعة", "patch"], ["update", "تحديث", "patchmgmt"], ["upgrade", "ترقية", "patchmgmt"],
+  ["penetration", "اختبار الاختراق", "pentest"], ["test", "اختبار", "pentest"],
+  ["exploit", "استغلال", "exploit"], ["attack", "هجوم", "bomb"], ["threat", "تهديد", "threatintel"],
+  ["vulnerab", "ثغرة", "vulnerability"], ["hijack", "اختطاف", "vulnerability"],
+  ["hack", "اختراق", "hacking"], ["social", "اجتماعية", "socialeng"], ["cookie", "كوكي", "spyware"],
+  ["scan", "فحص", "ids"], ["monitor", "مراقبة", "ids"], ["detect", "كشف", "ids"]
 ];
+// بناء وسم SVG جاهز للإدراج من معرف الأيقونة (يتشبع بلون التصنيف عبر currentColor)
+function iconSVG(id) {
+  const inner = ICONS[id] || ICONS[CAT_ICON_IDS[id] || "layers"];
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
 function iconForWord(w) {
   const k = key(w.en);
-  if (WORD_ICONS[k]) return WORD_ICONS[k];
+  if (WORD_ICON_IDS[k]) return WORD_ICON_IDS[k];
   const s = k, sa = w.ar || "";
   for (const [en, ar, ico] of ICON_RULES) if (s.includes(en) || sa.includes(ar)) return ico;
-  return iconFor(w.cat); // احتياطيًا: أيقونة التصنيف
+  return CAT_ICON_IDS[w.cat] || "layers"; // احتياطيًا: أيقونة التصنيف
 }
 
 /* لون كل تصنيف — يُستخدم لتلوين البطاقة (بطاقة بلون مختلف لكل تصنيف) */
@@ -1007,10 +1085,10 @@ function makeCard(w) {
   const wordAr = document.createElement("div"); wordAr.className = "word ar";
   wordAr.textContent = w.ar;
 
-  // أيقونة الكلمة: تربط الكلمة بصورة بصرية تساعد على الحفظ — تُختار تلقائيًا
+  // أيقونة الكلمة: SVG مرسومة خصيصًا للمصطلح داخل بادج دائري بلون التصنيف — تُختار تلقائيًا
   const mkIcon = () => {
     const d = document.createElement("div");
-    d.className = "word-icon"; d.textContent = iconForWord(w);
+    d.className = "word-icon"; d.innerHTML = iconSVG(iconForWord(w));
     d.setAttribute("aria-hidden", "true");
     return d;
   };
@@ -1211,7 +1289,7 @@ function updateIconPreview() {
   const ar = document.getElementById("arInput").value.trim();
   let cat = document.getElementById("catInput").value.trim();
   if (!cat) cat = guessCategory(en, ar) || ""; // نفس تخمين التصنيف عند الحفظ
-  ipIco.textContent = (en || ar) ? iconForWord({ en, ar, cat }) : "🗂️";
+  ipIco.innerHTML = iconSVG((en || ar) ? iconForWord({ en, ar, cat }) : "layers");
   ipTxt.textContent = t("iconPreview");
 }
 ["enInput", "arInput", "catInput"].forEach(id =>
