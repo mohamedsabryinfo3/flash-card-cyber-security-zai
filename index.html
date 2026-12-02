@@ -282,10 +282,19 @@
   .speak-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
   .edit-btn{
     top:8px;inset-inline-start:8px;
-    background:color-mix(in srgb, var(--panel) 80%, transparent);
-    border:1px solid color-mix(in srgb, var(--cat) 35%, var(--border));
+    /* أيقونة التعديل دايمًا ظاهرة: خلفية زجاجية بلون تصنيف الكارت + قلم بلون فاتح واضح */
+    background:color-mix(in srgb, var(--cat) 16%, var(--panel) 84%);
+    border:1px solid color-mix(in srgb, var(--cat) 45%, var(--border));
+    color:color-mix(in srgb, var(--cat) 45%, var(--text));
   }
-  .edit-btn:hover{background:color-mix(in srgb, var(--cat) 24%, transparent);transform:scale(1.12)}
+  .edit-btn svg{width:14px;height:14px;pointer-events:none}
+  .edit-btn:hover{
+    background:var(--cat);
+    color:rgba(4,10,20,.88);
+    border-color:var(--cat);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--cat) 30%, transparent), 0 2px 12px color-mix(in srgb, var(--cat) 40%, transparent);
+    transform:scale(1.12);
+  }
   .del-btn{
     bottom:8px;inset-inline-end:8px;background:color-mix(in srgb, var(--red) 16%, var(--panel));
     border:1px solid color-mix(in srgb, var(--red) 45%, var(--border));color:var(--red);font-weight:700;display:none;
@@ -933,9 +942,10 @@ function makeCard(w) {
   del.addEventListener("click", e => { e.stopPropagation(); removeWord(w, isDefault); });
   card.append(del);
 
-  // زر تعديل الكلمة: يفتح نافذة التعديل معبأة بهذه الكلمة
+  // زر تعديل الكلمة: يفتح نافذة التعديل معبأة بهذه الكلمة (أيقونة قلم SVG بلون التصنيف)
   const ed = document.createElement("button");
-  ed.className = "edit-btn"; ed.textContent = "✎";
+  ed.className = "edit-btn";
+  ed.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M14 6l4 4"/></svg>';
   ed.title = t("editTitle"); ed.setAttribute("aria-label", t("editTitle") + ": " + w.en);
   ed.addEventListener("click", e => { e.stopPropagation(); openEditModal(w, isDefault); });
   card.append(ed);
