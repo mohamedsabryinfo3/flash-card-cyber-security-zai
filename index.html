@@ -310,6 +310,16 @@
   }
   .icon-preview .ip-ico svg{width:24px;height:24px}
   .icon-preview .ip-txt{font-size:.82rem;color:var(--muted);line-height:1.6}
+  /* صف رفع صورة معبّرة يدويًا تحت المعاينة (بديلة للصورة التلقائية غير المناسبة) */
+  .img-upload-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .btn.tiny{
+    padding:6px 12px;font-size:.8rem;border-radius:9px;
+    border:1px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+    background:color-mix(in srgb, var(--accent) 8%, transparent);
+    color:var(--text);cursor:pointer;transition:background .2s,border-color .2s;
+  }
+  .btn.tiny:hover{background:color-mix(in srgb, var(--accent) 16%, transparent)}
+  .btn.tiny.ghost{border-style:solid;border-color:var(--border);background:transparent;color:var(--muted)}
   .word.en{
     direction:ltr;letter-spacing:.3px;color:var(--text);
     font-size:clamp(.94rem,2vw,1.18rem);font-weight:800;
@@ -534,6 +544,12 @@
         <span class="ip-ico" id="ipIco" aria-hidden="true">🗂️</span>
         <span class="ip-txt" id="ipTxt"></span>
       </div>
+      <!-- رفع صورة معبّرة يدويًا: لو الصورة التلقائية غير مناسبة — تُضغط وتُقص تلقائيًا -->
+      <div class="img-upload-row">
+        <button type="button" class="btn tiny" id="uploadImgBtn"></button>
+        <button type="button" class="btn tiny ghost hidden" id="restoreImgBtn"></button>
+        <input type="file" id="imgFileInput" accept="image/*" hidden>
+      </div>
       <div class="modal-actions">
         <button type="submit" id="saveBtn" class="btn primary" data-i18n="save"></button>
         <button type="button" class="btn" id="cancelBtn" data-i18n="cancel"></button>
@@ -654,6 +670,14 @@ const I18N = {
     modalSub: "ستُضاف فورًا في بداية القائمة وتُحفظ تلقائيًا في متصفحك.",
     iconPreview: "صورة المصطلح تُختار تلقائيًا من معنى الكلمة (صورة مدمجة أو من ويكيبيديا) — دي اللي هتظهر تحتها على البطاقة",
     imgSearching: "جارٍ البحث عن صورة معبّرة عن الكلمة... ستظهر فورًا تلقائيًا",
+    uploadImgBtn: "🖼️ رفع صورة معبّرة من جهازي", uploadImgBtnTitle: "لو الصورة التلقائية غير مناسبة: ارفع صورتك — تُقص وتُضغط تلقائيًا",
+    restoreImgBtn: "↩️ استعادة الصورة التلقائية", restoreImgBtnTitle: "حذف صورتك المرفوعة والعودة للصورة التلقائية",
+    imgUploadedTpl: "🖼️ رُفعت الصورة وضُغطت تلقائيًا — ظهرت على البطاقة فورًا",
+    imgUploadFail: "⚠️ تعذّر قراءة الصورة — جرّب صورة أخرى (JPG/PNG/WebP)",
+    imgUploadNeedWord: "⚠️ اكتب الكلمة بالإنجليزية أولًا ثم ارفع صورتها",
+    imgCustomSet: "🖼️ صورتك المرفوعة تظهر على البطاقة (اضغط استعادة للعودة للتلقائية)",
+    imgRestoredTpl: "↩️ استُعيدت الصورة التلقائية",
+    imgStoreFull: "⚠️ تخزين المتصفح ممتلئ — احذف كلمات لم تعد إليها حاجة",
     fEn: "الكلمة بالإنجليزية", fAr: "الترجمة العربية (تُترجم تلقائيًا لو تركتها فارغة)", fCat: "التصنيف (اختياري — يُحدد تلقائيًا)",
     phEn: "مثال: Firewall", phAr: "مثال: جدار الحماية", phCat: "مثال: هجمات",
     save: "💾 حفظ الكلمة", cancel: "إلغاء",
@@ -726,6 +750,14 @@ const I18N = {
     modalSub: "It will appear at the top of the list instantly and save automatically in your browser.",
     iconPreview: "The term's image is chosen automatically from the word's meaning (embedded or fetched from Wikipedia) — this is what will appear under it on the card",
     imgSearching: "Searching for a meaningful image for this word... it will appear automatically",
+    uploadImgBtn: "🖼️ Upload a meaningful image", uploadImgBtnTitle: "If the automatic image doesn't fit: upload yours — it's cropped and compressed automatically",
+    restoreImgBtn: "↩️ Restore automatic image", restoreImgBtnTitle: "Remove your uploaded image and go back to the automatic one",
+    imgUploadedTpl: "🖼️ Image uploaded, cropped and compressed — shown on the card instantly",
+    imgUploadFail: "⚠️ Couldn't read the image — try another one (JPG/PNG/WebP)",
+    imgUploadNeedWord: "⚠️ Type the word in English first, then upload its image",
+    imgCustomSet: "🖼️ Your uploaded image is shown on the card (press restore to go back)",
+    imgRestoredTpl: "↩️ Automatic image restored",
+    imgStoreFull: "⚠️ Browser storage is full — remove words you no longer need",
     fEn: "English word", fAr: "Arabic translation (auto-translated if left empty)", fCat: "Category (optional — auto-detected)",
     phEn: "e.g. Firewall", phAr: "e.g. جدار الحماية", phCat: "e.g. Attacks",
     save: "💾 Save Word", cancel: "Cancel",
@@ -839,6 +871,11 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = L[el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = L[el.dataset.i18nPh]; });
   document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = L[el.dataset.i18nTitle]; });
+  // أزرار رفع/استعادة صورة الكلمة (نص + تلميش)
+  uploadImgBtn.textContent = L.uploadImgBtn;
+  uploadImgBtn.title = L.uploadImgBtnTitle;
+  restoreImgBtn.textContent = L.restoreImgBtn;
+  restoreImgBtn.title = L.restoreImgBtnTitle;
   const eb = document.getElementById("editBtn");
   if (document.body.classList.contains("edit-mode")) eb.textContent = t("delEnd");
   const rb = document.getElementById("reorderBtn");
@@ -992,6 +1029,41 @@ const WORD_IMAGES = /*WORD_IMAGES_START*/{"adware":"data:image/jpeg;base64,/9j/4
 const IMG_CACHE_KEY = "cyberFlashcards_v1_imgs"; // مستقل عن STORAGE_KEY (المعرَّف لاحقًا في الملف)
 let imgCache = {};
 try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY)) || {}; } catch (e) { imgCache = {}; }
+/* صور رفعها المستخدم بنفسه (بديلة عن التلقائية غير المناسبة): مفتاح "user:<كلمة>" —
+   أولويتها أعلى من أي مصدر تلقائي، وتُرحَّل مع الكلمة لو عُدِّل نصها */
+const USER_IMG_KEY = "cyberFlashcards_v1_userImgs";
+let userImgs = {};
+try { userImgs = JSON.parse(localStorage.getItem(USER_IMG_KEY)) || {}; } catch (e) { userImgs = {}; }
+function userImgKey(k) { return "user:" + k; }
+function saveUserImgs() {
+  try { localStorage.setItem(USER_IMG_KEY, JSON.stringify(userImgs)); }
+  catch (e) { toast(t("imgStoreFull"), true); }
+}
+/* ضغط الصورة المرفوعة وتظبيطها تلقائيًا: قص مركزي مربع (نسبة منطقة الصورة في البطاقة)
+   + تصغير إلى 400px + JPEG بجودة 82% — حتى لا يمتلئ تخزين المتصفح بالصور الضخمة */
+function compressUploadedImg(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("read"));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => reject(new Error("decode"));
+      im.onload = () => {
+        try {
+          const SIDE = 400;
+          const side = Math.min(im.naturalWidth, im.naturalHeight);
+          const sx = (im.naturalWidth - side) / 2, sy = (im.naturalHeight - side) / 2;
+          const cv = document.createElement("canvas");
+          cv.width = SIDE; cv.height = SIDE;
+          cv.getContext("2d").drawImage(im, sx, sy, side, side, 0, 0, SIDE, SIDE);
+          resolve(cv.toDataURL("image/jpeg", 0.82));
+        } catch (e) { reject(e); }
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
 const imgFetched = new Set(); // كلمات جُرِّب جلب صورتها في هذه الجلسة
 const imgPending = new Map(); // عمليات جلب جارية: مفتاح → وعد (لا تُكرَّر الطلبات لنفس الكلمة)
 /* طابور جلب مهذّب: ويكيميديا يرفض الإفراط (429) — طلب واحد كل 1.2 ثانية كحد أقصى،
@@ -1011,39 +1083,44 @@ async function pumpImgQueue() {
       const k = key(en);
       if (wordImage(k)) continue;
       try { await fetchWordImage(en); } catch (e) { /* نكمل الطابور */ }
-      // فشلت كل المصادر؟ ارفع مؤشر النبض عن بطاقاتها — وأعد جدولة محاولة واحدة بعد 30 ثانية
-      // (الحجب المؤقت 429 من ويكيميديا يزول عادة خلال ثوانٍ إلى دقيقة)
-      const kk = key(en);
-      if (!wordImage(kk)) {
-        document.querySelectorAll('.card[data-k="' + CSS.escape(kk) + '"] .word-img-box').forEach(b => b.classList.remove("fetching"));
-        if (!imgRetryTimers.has(kk)) {
-          const tm = setTimeout(() => {
-            imgRetryTimers.delete(kk);
-            imgFetched.delete(kk);
-            enqueueImg(en);
-          }, 30000);
-          imgRetryTimers.set(kk, tm);
-        }
-      }
+      // إزالة مؤشر النبض وجدولة إعادة المحاولة عند الفشل مغطاتان في fetchWordImage الموحدة
       await new Promise(r => setTimeout(r, 1200)); // مهلة بين الطلبات حتى لا نُحجب (429)
     }
   } finally { imgBusy = false; }
 }
-const imgRetryTimers = new Map(); // مؤقتات إعادة المحاولة المؤجلة (مفتاح → مؤقت)
-function wordImage(k) { return WORD_IMAGES[k] || imgCache[k] || null; }
+function wordImage(k) { return userImgs[userImgKey(k)] || WORD_IMAGES[k] || imgCache[k] || null; }
 function cacheWordImg(k, url) {
   imgCache[k] = url;
   try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch (e) { /* التخزين غير متاح */ }
 }
 // الجلب الموحد: طلب واحد لكل كلمة تتشاركه المعاينة والبطاقات — لا ازدواج ولا ضياع فرص
+// وعند فشل كل المصادر: تُجدول إعادة محاولة واحدة بعد 30 ثانية (الحجب المؤقت 429 يزول خلالها)
+const imgRetryTimers = new Map(); // مؤقتات إعادة المحاولة المؤجلة (مفتاح → مؤقت)
+const imgFailCounts = new Map(); // عدد إخفاقات الجلب المتتالية لكل كلمة (سقف 3 قبل التوقف)
+function scheduleImgRetry(k, en) {
+  if (imgRetryTimers.has(k)) return;
+  const fails = (imgFailCounts.get(k) || 0) + 1;
+  if (fails > 3) return; // استنفدت المحاولات — ستتاح محاولة جديدة عند أي عرض قادم للبطاقة
+  imgFailCounts.set(k, fails);
+  const tm = setTimeout(() => {
+    imgRetryTimers.delete(k);
+    imgFetched.delete(k);
+    enqueueImg(en);
+  }, 30000);
+  imgRetryTimers.set(k, tm);
+}
 function fetchWordImage(en) {
   const k = key(en);
   if (wordImage(k)) return Promise.resolve(wordImage(k));
   if (imgPending.has(k)) return imgPending.get(k);
   const p = fetchWikiThumb(en).then(u => {
     imgPending.delete(k);
-    if (u) { cacheWordImg(k, u); applyWordImgToCards(k, u); }
-    else imgFetched.delete(k); // فشلت؟ اسمح بمحاولة جديدة في العرض القادم
+    if (u) { imgFailCounts.delete(k); cacheWordImg(k, u); applyWordImgToCards(k, u); }
+    else {
+      imgFetched.delete(k); // اسمح بمحاولة جديدة في العرض القادم
+      scheduleImgRetry(k, en); // وأعد المحاولة تلقائيًا خلال 30 ثانية
+      document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-img-box').forEach(b => b.classList.remove("fetching"));
+    }
     return u;
   });
   imgPending.set(k, p);
@@ -1507,11 +1584,14 @@ function updateIconPreview() {
   const k = key(en);
   const my = ++previewToken;
   const img = en && wordImage(k);
-  if (img) { setPreviewImg(img); ipTxt.textContent = t("iconPreview"); return; }
+  const hasCustom = !!(en && userImgs[userImgKey(k)]);
+  // زر استعادة الصورة التلقائية يظهر فقط عند وجود صورة مرفوعة بديلة
+  document.getElementById("restoreImgBtn").classList.toggle("hidden", !hasCustom);
+  if (img) { setPreviewImg(img); ipTxt.textContent = hasCustom ? t("imgCustomSet") : t("iconPreview"); return; }
   setPreviewSvg((en || ar) ? iconForWord({ en, ar, cat }) : "layers");
   ipTxt.textContent = en ? t("imgSearching") : t("iconPreview");
   if (!en) return;
-  // كلمة جديدة؟ صورتها تظهر في المعاينة فور جاهزيتها — والجلب الموحد يتكفل بتحديث البطاقات أيضًا
+  // كلمة جديدة؟ صورتها تظهر في المعاينة فور جاهزيتها — والجلب الموحد يتكفل بتحديث البطا�
   fetchWordImage(en).then(u => {
     if (!u || my !== previewToken) return;
     if (key(document.getElementById("enInput").value.trim()) === k) {
@@ -1523,6 +1603,45 @@ function updateIconPreview() {
 ["enInput", "arInput", "catInput"].forEach(id =>
   document.getElementById(id).addEventListener("input", updateIconPreview)
 );
+
+/* رفع صورة معبّرة يدويًا: لو الصورة التلقائية غير مناسبة أو لا تعبّر عن الكلمة،
+   يختار المستخدم صورة من جهازه — تُضغط وتُقصّ تلقائيًا (قص مركزي مربع 400px JPEG)
+   وتُحفظ في المتصفح بأولوية أعلى من أي صورة تلقائية، وتظهر فورًا في المعاينة والبطاقات */
+const uploadImgBtn = document.getElementById("uploadImgBtn");
+const restoreImgBtn = document.getElementById("restoreImgBtn");
+const imgFileInput = document.getElementById("imgFileInput");
+uploadImgBtn.addEventListener("click", () => imgFileInput.click());
+imgFileInput.addEventListener("change", async () => {
+  const file = imgFileInput.files && imgFileInput.files[0];
+  imgFileInput.value = ""; // يسمح باختيار نفس الملف مرة أخرى
+  const en = document.getElementById("enInput").value.trim();
+  if (!file || !en) { if (file && !en) toast(t("imgUploadNeedWord"), true); return; }
+  uploadImgBtn.disabled = true;
+  try {
+    const dataUrl = await compressUploadedImg(file);
+    const k = key(en);
+    userImgs[userImgKey(k)] = dataUrl;
+    saveUserImgs();
+    applyWordImgToCards(k, dataUrl);
+    updateIconPreview();
+    toast(t("imgUploadedTpl"));
+  } catch (e) {
+    toast(t("imgUploadFail"), true);
+  } finally { uploadImgBtn.disabled = false; }
+});
+// استعادة الصورة التلقائية: حذف المرفوعة والعودة للجلب/المدمجة
+restoreImgBtn.addEventListener("click", () => {
+  const en = document.getElementById("enInput").value.trim();
+  if (!en) return;
+  const k = key(en);
+  delete userImgs[userImgKey(k)];
+  saveUserImgs();
+  applyWordImgToCards(k, wordImage(k) || "");
+  // لا صورة تلقائية؟ ابدأ جلبًا فوريًا فور إغلاق نافذة الحفظ
+  if (!wordImage(k)) enqueueImg(en);
+  updateIconPreview();
+  toast(t("imgRestoredTpl"));
+});
 
 /* الترجمة التلقائية المباشرة: ما إن يكتب المستخدم كلمة إنجليزية في الحقل
    ويترك حقل العربية فارغًا، تُترجم فورًا وتظهر في حقل الترجمة (قابلة للتعديل بعدها).
@@ -1638,6 +1757,14 @@ async function updateWord(en, ar, cat) {
     const oi = (store.order || []).indexOf(editTarget.k);
     if (oi > -1) store.order[oi] = nk;
     store.hidden = store.hidden.filter(h => h !== editTarget.k);
+    // صورة المستخدم المرفوعة والكاش المجلوب يُرحَّلان للمفتاح الجديد (الصورة تتبع الكلمة)
+    const uk = userImgKey(editTarget.k);
+    if (userImgs[uk]) { userImgs[userImgKey(nk)] = userImgs[uk]; delete userImgs[uk]; }
+    if (imgCache[editTarget.k]) { imgCache[nk] = imgCache[editTarget.k]; delete imgCache[editTarget.k]; }
+    try {
+      localStorage.setItem(USER_IMG_KEY, JSON.stringify(userImgs));
+      localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache));
+    } catch (e) { /* التخزين غير متاح */ }
   }
   saveStore();
   words = buildWords();
