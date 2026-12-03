@@ -16,17 +16,17 @@
   const I18N = {
     ar: {
       button: 'استوديو الصور', title: 'استوديو صور المصطلحات', subtitle: 'ابحث عن صورة دقيقة، اعتمدها، أو ارفع رسمك الخاص.',
-      localNotice: 'التغييرات المحلية تظهر على هذا المتصفح فقط. استخدم «تصدير ملف الصور» ثم ارفع الملف إلى GitHub لنشرها للجميع.',
+      localNotice: 'الصور التي تعتمدها أو ترفعها تُحفظ في Neon وتظهر على أجهزتك، وتنتقل بطاقتها تلقائيًا لأول «ترتيبي».',
       term: 'المصطلح', chooseTerm: 'اختر مصطلحًا', query: 'وصف البحث الدلالي', search: 'بحث في Wikimedia Commons', searching: 'جارٍ البحث…',
       upload: 'رفع صورة', uploadHint: 'PNG / JPG / WebP — حتى 8 MB. سنحوّلها إلى WebP ونحسّن حجمها.',
       copyPrompt: 'نسخ وصف توليد صورة بالذكاء الاصطناعي', export: 'تصدير ملف الصور', restore: 'استعادة الصورة الافتراضية',
       results: 'نتائج الصور', noResults: 'لم نعثر على نتائج مناسبة. جرّب وصفًا أدق أو ارفع صورة بنفسك.',
       useImage: 'اعتماد الصورة', selected: 'الصورة الحالية', noImage: 'لا توجد صورة مختارة لهذا المصطلح بعد.',
       license: 'الترخيص', creator: 'المؤلف', source: 'المصدر', viewSource: 'فتح المصدر', attribution: 'نسب العمل',
-      statusReady: 'تم اعتماد الصورة محليًا لهذا المصطلح.', autoSearching: 'جارٍ جلب صور مرتبطة بالمعنى تلقائيًا…', autoFound: 'عُثر على اقتراح مناسب وتم ربطه بالبطاقة تلقائيًا. يمكنك تغييره من النتائج.', autoNeedsReview: 'ظهرت نتائج، لكن لا توجد صورة بثقة كافية للاعتماد التلقائي. اختر الأنسب.', autoNoMatch: 'لم نجد تطابقًا موثوقًا. لن نعرض صورة عشوائية؛ جرّب وصفًا أدق أو ارفع صورة.', statusExport: 'تم تنزيل image-map.json. ارفعه إلى جذر المستودع لنشر الصور.',
-      statusUpload: 'تم تحسين الصورة واعتمادها محليًا. نزّل نسخة WebP ثم ارفعها إلى مجلد images في GitHub.',
+      statusReady: 'تم حفظ الصورة في Neon وتقديم البطاقة إلى أول «ترتيبي».', autoSearching: 'جارٍ جلب صور مرتبطة بالمعنى تلقائيًا…', autoFound: 'عُثر على اقتراح مناسب وتم ربطه بالبطاقة تلقائيًا. يمكنك تغييره من النتائج.', autoNeedsReview: 'ظهرت نتائج، لكن لا توجد صورة بثقة كافية للاعتماد التلقائي. اختر الأنسب.', autoNoMatch: 'لم نجد تطابقًا موثوقًا. لن نعرض صورة عشوائية؛ جرّب وصفًا أدق أو ارفع صورة.', statusExport: 'تم تنزيل image-map.json. ارفعه إلى جذر المستودع لنشر الصور.',
+      statusUpload: 'تم تحسين الصورة وحفظها في Neon، وانتقلت البطاقة إلى أول «ترتيبي».',
       statusRestore: 'تمت استعادة الصورة الافتراضية.', statusPrompt: 'تم نسخ وصف الصورة.', statusError: 'تعذر إكمال العملية. تحقق من الاتصال وحاول مرة أخرى.',
-      uploadAsset: 'تنزيل صورة WebP المحسّنة', currentBrowser: 'محفوظ محليًا', published: 'من ملف الموقع',
+      uploadAsset: 'تنزيل صورة WebP المحسّنة', currentBrowser: 'الصورة الشخصية المحفوظة', published: 'من ملف الموقع',
       close: 'إغلاق', promptLabel: 'وصف بصري مقترح', noTerms: 'لم أتمكن من قراءة قائمة الكلمات. أغلق النافذة وأعد المحاولة.',
       uploadError: 'نوع الملف غير مدعوم أو حجمه أكبر من 8 MB. استخدم JPG أو PNG أو WebP.',
       imageMap: 'ملف النشر', publishGuide: 'بعد التنزيل: ارفع image-map.json إلى جذر المشروع، وارفع صور WebP إلى مجلد images، ثم ارفع image-studio.js وأضف سطر الربط إلى index.html.',
@@ -35,17 +35,17 @@
     },
     en: {
       button: 'Image Studio', title: 'Cybersecurity Image Studio', subtitle: 'Find a relevant visual, approve it, or upload your own illustration.',
-      localNotice: 'Local changes appear only in this browser. Export the image map and upload it to GitHub to publish for every visitor.',
+      localNotice: 'Images you approve or upload are saved to Neon, shared across your devices, and moved to the top of My Order.',
       term: 'Vocabulary term', chooseTerm: 'Select a term', query: 'Semantic search description', search: 'Search Wikimedia Commons', searching: 'Searching…',
       upload: 'Upload image', uploadHint: 'PNG / JPG / WebP — up to 8 MB. Images are converted to optimized WebP.',
       copyPrompt: 'Copy AI illustration prompt', export: 'Export image map', restore: 'Restore default image',
       results: 'Image results', noResults: 'No suitable results found. Try a more specific description or upload your own image.',
       useImage: 'Use this image', selected: 'Current image', noImage: 'No image selected for this term yet.',
       license: 'License', creator: 'Creator', source: 'Source', viewSource: 'Open source', attribution: 'Attribution',
-      statusReady: 'Image approved locally for this term.', autoSearching: 'Automatically searching for meaning-matched visuals…', autoFound: 'A strong match was found and linked to this card. You can replace it from the results.', autoNeedsReview: 'Results found, but none is confident enough for automatic approval. Choose the best match.', autoNoMatch: 'No trustworthy match found. We will not attach a random image; refine the query or upload one.', statusExport: 'image-map.json downloaded. Upload it to the repository root to publish.',
-      statusUpload: 'Image optimized and approved locally. Download the WebP asset and upload it to the GitHub images folder.',
+      statusReady: 'Image saved to Neon; its card is now first in My Order.', autoSearching: 'Automatically searching for meaning-matched visuals…', autoFound: 'A strong match was found and linked to this card. You can replace it from the results.', autoNeedsReview: 'Results found, but none is confident enough for automatic approval. Choose the best match.', autoNoMatch: 'No trustworthy match found. We will not attach a random image; refine the query or upload one.', statusExport: 'image-map.json downloaded. Upload it to the repository root to publish.',
+      statusUpload: 'Image optimized and saved to Neon; its card is first in My Order.',
       statusRestore: 'Default image restored.', statusPrompt: 'Image prompt copied.', statusError: 'The operation failed. Check your connection and try again.',
-      uploadAsset: 'Download optimized WebP', currentBrowser: 'Saved locally', published: 'From site image map',
+      uploadAsset: 'Download optimized WebP', currentBrowser: 'Saved custom image', published: 'From site image map',
       close: 'Close', promptLabel: 'Suggested visual prompt', noTerms: 'Could not read the vocabulary list. Close and try again.',
       uploadError: 'Unsupported file type or file larger than 8 MB. Use JPG, PNG, or WebP.',
       noResults: 'No matching images found. We tried the main term and alternate search phrases. Use a shorter query or upload an image.',
@@ -457,20 +457,26 @@
   function promptFor(term) {
     return `${STYLE}\nSubject: ${term}.\nVisual meaning: ${getMeaning(term)}.\nThe image must communicate the technical meaning accurately without relying on text.`;
   }
-  function saveLocalImage(term, src, meta) {
+  async function saveLocalImage(term, src, meta) {
     const k = wordKey(term);
     if (!k || !src) return false;
-    const store = activeCustomImages();
     try {
-      if (!store || typeof saveUserImgs !== 'function') throw new Error('Existing image storage is unavailable');
-      store['user:' + k] = src;
-      saveUserImgs();
-      const persisted = readJSON(localStorage.getItem('cyberFlashcards_v1_userImgs'), {});
-      if (!persisted['user:' + k]) throw new Error('Browser storage quota reached');
+      // On the hosted site, save centrally first. The shared helper also moves the card
+      // to the first position and persists order_mode/manual_order in Neon.
+      if (typeof saveSelectedImageAndPromote === 'function' && location.protocol !== 'file:') {
+        await saveSelectedImageAndPromote(k, src);
+      } else {
+        const store = activeCustomImages();
+        if (!store || typeof saveUserImgs !== 'function') throw new Error('Existing image storage is unavailable');
+        store['user:' + k] = src;
+        saveUserImgs();
+        if (typeof promoteWordToManualFront === 'function') await promoteWordToManualFront(k);
+      }
       metadata[k] = Object.assign({}, metadata[k] || {}, meta || {}, {
         previewSrc: src,
         updatedAt: new Date().toISOString(),
-        localOnly: true
+        localOnly: location.protocol === 'file:',
+        savedToNeon: location.protocol !== 'file:'
       });
       saveMetadata();
       if (typeof applyWordImgToCards === 'function') applyWordImgToCards(k, src);
@@ -478,7 +484,7 @@
       return true;
     } catch (error) {
       console.error('[Image Studio] Could not save image', error);
-      setStatus(tr('statusError'), true);
+      setStatus(tr('statusError') + (error && error.message ? ' — ' + error.message : ''), true);
       return false;
     }
   }
@@ -864,7 +870,7 @@
     }
   }
 
-  function approveResult(item, automatic = false) {
+  async function approveResult(item, automatic = false) {
     const meta = {
       source: item.sourceType || 'Wikimedia Commons', sourceUrl: item.sourceUrl, originalUrl: item.originalUrl,
       license: item.license, licenseUrl: item.licenseUrl, creator: item.creator,
@@ -872,7 +878,7 @@
       title: item.title, alt: `${selectedTerm} — ${getMeaning(selectedTerm)}`,
       publishSrc: item.thumb, autoFetched: false
     };
-    if (saveLocalImage(selectedTerm, item.thumb, meta)) {
+    if (await saveLocalImage(selectedTerm, item.thumb, meta)) {
       setStatus(tr('statusReady'));
       refreshCurrentPreview();
       if (returnToAddModal) closeStudio();
@@ -906,7 +912,7 @@
         licenseUrl: '', creator: 'Site owner', attribution: '', title: file.name,
         alt: `${selectedTerm} — ${getMeaning(selectedTerm)}`, publishSrc: publicPath, assetPath: publicPath,
       };
-      if (saveLocalImage(selectedTerm, dataUrl, meta)) setStatus(tr('statusUpload'));
+      if (await saveLocalImage(selectedTerm, dataUrl, meta)) setStatus(tr('statusUpload'));
       refreshCurrentPreview();
     } catch (error) {
       console.warn('[Image Studio] Upload failed', error); setStatus(tr('uploadError'), true);
