@@ -1,12 +1,12 @@
 /*
- * Cybersecurity Flashcards — Image Studio v1.0
+ * Cybersecurity Flashcards — Image Studio v1.1
  * Add after the existing inline application script in index.html.
  * Compatible with the current static/localStorage implementation.
  */
 (() => {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const META_KEY = 'cyberFlashcards_v2_imageMeta';
   const MAP_URL = './image-map.json';
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -23,7 +23,7 @@
       results: 'نتائج الصور', noResults: 'لم نعثر على نتائج مناسبة. جرّب وصفًا أدق أو ارفع صورة بنفسك.',
       useImage: 'اعتماد الصورة', selected: 'الصورة الحالية', noImage: 'لا توجد صورة مختارة لهذا المصطلح بعد.',
       license: 'الترخيص', creator: 'المؤلف', source: 'المصدر', viewSource: 'فتح المصدر', attribution: 'نسب العمل',
-      statusReady: 'تم اعتماد الصورة محليًا لهذا المصطلح.', statusExport: 'تم تنزيل image-map.json. ارفعه إلى جذر المستودع لنشر الصور.',
+      statusReady: 'تم اعتماد الصورة محليًا لهذا المصطلح.', autoSearching: 'جارٍ جلب صور مرتبطة بالمعنى تلقائيًا…', autoFound: 'عُثر على اقتراح مناسب وتم ربطه بالبطاقة تلقائيًا. يمكنك تغييره من النتائج.', autoNeedsReview: 'ظهرت نتائج، لكن لا توجد صورة بثقة كافية للاعتماد التلقائي. اختر الأنسب.', autoNoMatch: 'لم نجد تطابقًا موثوقًا. لن نعرض صورة عشوائية؛ جرّب وصفًا أدق أو ارفع صورة.', statusExport: 'تم تنزيل image-map.json. ارفعه إلى جذر المستودع لنشر الصور.',
       statusUpload: 'تم تحسين الصورة واعتمادها محليًا. نزّل نسخة WebP ثم ارفعها إلى مجلد images في GitHub.',
       statusRestore: 'تمت استعادة الصورة الافتراضية.', statusPrompt: 'تم نسخ وصف الصورة.', statusError: 'تعذر إكمال العملية. تحقق من الاتصال وحاول مرة أخرى.',
       uploadAsset: 'تنزيل صورة WebP المحسّنة', currentBrowser: 'محفوظ محليًا', published: 'من ملف الموقع',
@@ -42,12 +42,13 @@
       results: 'Image results', noResults: 'No suitable results found. Try a more specific description or upload your own image.',
       useImage: 'Use this image', selected: 'Current image', noImage: 'No image selected for this term yet.',
       license: 'License', creator: 'Creator', source: 'Source', viewSource: 'Open source', attribution: 'Attribution',
-      statusReady: 'Image approved locally for this term.', statusExport: 'image-map.json downloaded. Upload it to the repository root to publish.',
+      statusReady: 'Image approved locally for this term.', autoSearching: 'Automatically searching for meaning-matched visuals…', autoFound: 'A strong match was found and linked to this card. You can replace it from the results.', autoNeedsReview: 'Results found, but none is confident enough for automatic approval. Choose the best match.', autoNoMatch: 'No trustworthy match found. We will not attach a random image; refine the query or upload one.', statusExport: 'image-map.json downloaded. Upload it to the repository root to publish.',
       statusUpload: 'Image optimized and approved locally. Download the WebP asset and upload it to the GitHub images folder.',
       statusRestore: 'Default image restored.', statusPrompt: 'Image prompt copied.', statusError: 'The operation failed. Check your connection and try again.',
       uploadAsset: 'Download optimized WebP', currentBrowser: 'Saved locally', published: 'From site image map',
       close: 'Close', promptLabel: 'Suggested visual prompt', noTerms: 'Could not read the vocabulary list. Close and try again.',
       uploadError: 'Unsupported file type or file larger than 8 MB. Use JPG, PNG, or WebP.',
+      noResults: 'No matching images found. We tried the main term and alternate search phrases. Use a shorter query or upload an image.',
       imageMap: 'Publishing file', publishGuide: 'After download: upload image-map.json to the project root, WebP images to /images, then add image-studio.js and its script tag to index.html.',
       searchHint: 'Search prioritizes cybersecurity-relevant diagrams and illustrations rather than generic word matches.',
       uploadSource: 'User-uploaded image', semantic: 'Meaning description', generating: 'Image generation is not performed in this site. Copy the prompt to your preferred image generator.',
@@ -86,6 +87,15 @@
     [/threat intelligence/i, 'cyber threat intelligence feeds, indicators of compromise and analyst correlation diagram'],
     [/digital forensics/i, 'digital forensics evidence collection, disk image, chain of custody and forensic analysis workstation'],
     [/password/i, 'secure password authentication, password vault and salted hash concept, cybersecurity illustration'],
+    [/reconnaissance|\brecon\b/i, 'cybersecurity network reconnaissance, authorized network discovery, host discovery, port scanning, Nmap and OSINT workflow diagram'],
+    [/osint|open.source intelligence/i, 'open source intelligence OSINT collection and analysis workflow, public information sources and analyst'],
+    [/port scanning|\bnmap\b/i, 'network port scanning with Nmap, host discovery and open TCP ports visualization'],
+    [/privilege escalation/i, 'cybersecurity privilege escalation attack path, low privilege account gaining elevated system permissions diagram'],
+    [/zero trust/i, 'zero trust security model, continuous identity verification and least privilege access architecture'],
+    [/risk assessment|risk management/i, 'cybersecurity risk assessment, likelihood impact risk matrix and mitigation process'],
+    [/security control|control type/i, 'cybersecurity security controls preventive detective corrective and compensating controls diagram'],
+    [/factor|factors/i, 'authentication factors knowledge possession inherence multi factor authentication diagram'],
+    [/engaging/i, 'cybersecurity security awareness engagement phishing simulation training interaction'],
   ];
 
   const STYLE = 'Create a clear premium educational cybersecurity illustration for a professional Security+ vocabulary flashcard. Modern navy blue, cyan and white palette, clean isometric or crisp vector style, one central visual metaphor, uncluttered composition, high contrast, square 1:1 crop, no words, no letters, no numbers, no logos, no watermark, technically accurate.';
@@ -97,6 +107,9 @@
   let selectedAssetName = '';
   let lastResults = [];
   let lastActiveImage = null;
+  let autoSearchTimer = null;
+  let searchSequence = 0;
+  let activeSearchController = null;
 
   function readJSON(raw, fallback) {
     try { const value = JSON.parse(raw); return value && typeof value === 'object' ? value : fallback; }
@@ -151,16 +164,284 @@
     try { localStorage.setItem(META_KEY, JSON.stringify(metadata)); return true; }
     catch (_) { setStatus(tr('statusError'), true); return false; }
   }
+  function getWord(term) {
+    return getWords().find(item => wordKey(item.en) === wordKey(term)) || { en: String(term || ''), ar: '', cat: '' };
+  }
   function getMeaning(term) {
     const value = String(term || '').trim();
     const match = SEMANTIC_HINTS.find(([pattern]) => pattern.test(value));
-    return match ? match[1] : `${value} cybersecurity concept, Security+ training, technical educational illustration and process diagram`;
+    if (match) return match[1];
+    const word = getWord(value);
+    const category = String(word.cat || '').toLowerCase();
+    const arabic = String(word.ar || '').trim();
+    let context = 'cybersecurity Security+ concept';
+    if (/attack|هجمات/.test(category)) context = 'cybersecurity attack technique';
+    else if (/malware|برمجيات خبيثة/.test(category)) context = 'malware and endpoint threat';
+    else if (/encryption|مصادقة|تشفير/.test(category)) context = 'cryptography and identity security';
+    else if (/tool|اختراق|أدوات/.test(category)) context = 'cybersecurity tool or assessment technique';
+    return `${value}${arabic ? ' (' + arabic + ')' : ''}, ${context}, technical educational diagram`;
   }
   function buildQuery(term) {
-    const w = getWords().find(item => wordKey(item.en) === wordKey(term));
+    const word = getWord(term);
     const meaning = getMeaning(term);
-    return `${meaning}${w && w.cat ? ', category: ' + w.cat : ''}`;
+    return `${word.en}${word.ar ? ' — ' + word.ar : ''}: ${meaning}`;
   }
+
+  const COMMONS_SEARCH_ALIASES = {
+    phishing: ['phishing email', 'email phishing attack', 'fake login phishing'],
+    'spear phishing': ['spear phishing email', 'targeted phishing'],
+    'ddos attack': ['DDoS attack', 'distributed denial of service'],
+    ddos: ['DDoS attack', 'distributed denial of service'],
+    ransomware: ['ransomware attack', 'encrypted files ransom note'],
+    malware: ['malware computer virus', 'malicious software computer'],
+    firewall: ['network firewall', 'firewall network security diagram'],
+    dns: ['DNS server', 'domain name system diagram'],
+    dhcp: ['DHCP network diagram', 'DHCP DORA process'],
+    nat: ['network address translation diagram', 'NAT router network'],
+    vpn: ['VPN encrypted tunnel diagram', 'virtual private network'],
+    encryption: ['data encryption diagram', 'plaintext ciphertext cryptography'],
+    decryption: ['data decryption diagram', 'ciphertext plaintext key'],
+    hashing: ['cryptographic hash function diagram', 'file hash integrity'],
+    hash: ['cryptographic hash function diagram', 'file hash integrity'],
+    siem: ['SIEM dashboard security operations center', 'security information event management'],
+    edr: ['endpoint detection response cybersecurity', 'EDR endpoint security'],
+    ids: ['intrusion detection system network diagram', 'IDS cybersecurity'],
+    ips: ['intrusion prevention system network diagram', 'IPS cybersecurity'],
+    'sql injection': ['SQL injection attack diagram', 'SQL injection web application'],
+    'cross site scripting': ['cross site scripting XSS diagram', 'XSS web security'],
+    xss: ['cross site scripting XSS diagram', 'XSS web security'],
+    'social engineering': ['social engineering cyber attack', 'social engineering phishing'],
+    'data breach': ['data breach cybersecurity', 'database data breach illustration'],
+    'incident response': ['cybersecurity incident response lifecycle', 'incident response SOC diagram'],
+    'digital forensics': ['digital forensics investigation', 'computer forensic evidence'],
+    'threat intelligence': ['cyber threat intelligence diagram', 'indicators of compromise CTI'],
+    'penetration testing': ['penetration testing cybersecurity', 'ethical hacking security testing'],
+    biometrics: ['biometric authentication fingerprint', 'fingerprint security authentication'],
+    authentication: ['user authentication security', 'multi factor authentication'],
+    mfa: ['multi factor authentication', 'MFA security login'],
+    backup: ['data backup server storage', 'offline backup cybersecurity'],
+    'proxy server': ['proxy server network diagram', 'forward proxy diagram'],
+    'zero day': ['zero day vulnerability cybersecurity', 'zero day exploit diagram'],
+    vulnerability: ['software vulnerability cybersecurity', 'security vulnerability illustration'],
+    exploit: ['software exploit cybersecurity', 'vulnerability exploit diagram'],
+    botnet: ['botnet network infected computers', 'botnet command and control diagram'],
+    keylogger: ['keylogger malware computer', 'keystroke logger cybersecurity'],
+    rootkit: ['rootkit malware operating system', 'rootkit cybersecurity diagram'],
+    'brute force attack': ['brute force password attack', 'password guessing attack diagram'],
+    reconnaissance: ['cyber reconnaissance', 'network reconnaissance', 'network scanning', 'network port scanning Nmap', 'port scanning', 'Nmap network scanner', 'OSINT cybersecurity'],
+    recon: ['cyber reconnaissance', 'network reconnaissance', 'port scanning', 'Nmap'],
+    osint: ['open source intelligence OSINT', 'OSINT investigation workflow'],
+    'dark web': ['dark web Tor network', 'darknet cybersecurity illustration'],
+    'patch management': ['software patch management', 'security update deployment'],
+    'threat intelligence': ['cyber threat intelligence', 'indicators of compromise'],
+    'incident response': ['cyber incident response workflow', 'security incident containment'],
+    'digital forensics': ['digital forensic investigation', 'computer forensics evidence'],
+    'data breach': ['data breach computer security', 'database breach cybersecurity'],
+    'trojan horse': ['trojan malware computer', 'trojan horse cybersecurity'],
+    virus: ['computer virus malware', 'malicious code infection'],
+    worm: ['computer worm malware', 'self propagating malware'],
+    spyware: ['spyware malware computer', 'computer surveillance malware'],
+    adware: ['adware malware computer', 'unwanted advertising software'],
+    hacking: ['computer hacking cybersecurity', 'cyber attack computer system'],
+    'ethical hacker': ['ethical hacking penetration testing', 'authorized security testing'],
+    'intrusion detection system': ['intrusion detection system network', 'IDS security monitoring diagram'],
+    antivirus: ['antivirus malware detection', 'endpoint antivirus security'],
+    factors: ['authentication factors cybersecurity', 'knowledge possession inherence authentication'],
+    engaging: ['cybersecurity awareness engagement', 'security awareness phishing simulation'],
+  };
+
+  function buildSearchQueries(term, userQuery) {
+    const word = getWord(term);
+    const key = wordKey(term);
+    const aliases = COMMONS_SEARCH_ALIASES[key] || [];
+    const variants = [];
+
+    // Search short, concrete phrases first. Long natural-language prompts are
+    // excellent for image generation but poor for file-name/media-index search.
+    if (aliases.length) variants.push(...aliases);
+    variants.push(String(term || '').trim());
+    if (word.ar && word.ar !== term) variants.push(word.ar + ' cybersecurity');
+
+    const cleaned = String(userQuery || '').replace(/category\s*:.*/i, ' ').replace(/[,:;()]/g, ' ');
+    const stop = new Set(['the','and','for','with','from','into','using','that','this','concept','cybersecurity','security','computer','educational','illustration','diagram','process','training','technical','category','attack','diagram']);
+    const meaningful = cleaned.split(/\s+/).filter(token => token.length > 2 && !stop.has(token.toLowerCase()));
+    if (meaningful.length) variants.push(meaningful.slice(0, 3).join(' '));
+    variants.push(`${term} cybersecurity`);
+
+    const seen = new Set();
+    return variants.map(q => q.replace(/\s+/g, ' ').trim()).filter(q => {
+      const normalized = q.toLowerCase();
+      if (!normalized || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    }).slice(0, 5);
+  }
+
+  function relevanceForImage(item, term) {
+    const key = wordKey(term);
+    const aliases = COMMONS_SEARCH_ALIASES[key] || [];
+    const title = String(item.title || '').toLowerCase();
+    const description = String(item.description || '').toLowerCase();
+    const tags = Array.isArray(item.tags) ? item.tags.join(' ').toLowerCase() : '';
+    const all = `${title} ${description} ${tags}`;
+    let score = 0;
+    if (title.includes(String(term || '').toLowerCase())) score += 5;
+    if (description.includes(String(term || '').toLowerCase())) score += 4;
+    for (const phrase of aliases) {
+      const normalized = phrase.toLowerCase();
+      if (title.includes(normalized)) score += 5;
+      else if (description.includes(normalized) || tags.includes(normalized)) score += 3;
+      const tokens = normalized.split(/\s+/).filter(token => token.length > 3 && !['cybersecurity','security','diagram','attack','computer'].includes(token));
+      for (const token of tokens) {
+        if (title.includes(token)) score += 2;
+        else if (all.includes(token)) score += 1;
+      }
+    }
+    if (item.license) score += 0.5;
+    if (item.description) score += 0.5;
+
+    // Prevent ambiguous "reconnaissance" from selecting military photographs.
+    if (/reconnaissance|\brecon\b/.test(key) && /military|regimental|army|soldier|battalion|detachment|battlefield|combat|infantry|warfare/.test(all)) {
+      score = -100;
+    }
+    // A single generic stock photograph is not a meaningful technical match.
+    if (!/firewall|phishing|malware|network|computer|server|cyber|security|scan|port|nmap|osint|crypt|password|database|forensic|incident|endpoint|authentication|encryption|threat|vulnerability|exploit/i.test(all)
+      && /cybersecurity|computer security|information security/.test(String(getMeaning(term)))) score -= 2;
+    return score;
+  }
+
+  function mayAutoApprove(item, term) {
+    const k = wordKey(term);
+    const custom = activeCustomImages()['user:' + k];
+    if (custom || publishedImages[k] || (metadata[k] && !metadata[k].autoFetched)) return false; // never replace a user-approved image
+    try { if (typeof WORD_IMAGES !== 'undefined' && WORD_IMAGES[k]) return false; } catch (_) {}
+    return Number(item.relevanceScore || 0) >= 7;
+  }
+
+  async function searchOpenverse(query, signal) {
+    const url = new URL('https://api.openverse.org/v1/images/');
+    url.search = new URLSearchParams({ q: query, page_size: '12', license_type: 'all', mature: 'false' }).toString();
+    const response = await fetch(url.toString(), { signal, mode: 'cors' });
+    if (!response.ok) throw new Error(`Openverse HTTP ${response.status}`);
+    const data = await response.json();
+    return (Array.isArray(data.results) ? data.results : []).map(item => ({
+      title: item.title || 'Openly licensed image',
+      thumb: item.thumbnail || item.url,
+      originalUrl: item.url || item.thumbnail,
+      sourceUrl: item.foreign_landing_url || item.detail_url || item.url,
+      license: item.license || '',
+      licenseUrl: item.license_url || '',
+      creator: item.creator || '',
+      attribution: item.attribution || '',
+      attributionRequired: item.attribution || '',
+      description: (Array.isArray(item.tags) ? item.tags.map(tag => tag.name).join(' ') : ''),
+      tags: Array.isArray(item.tags) ? item.tags.map(tag => tag.name) : [],
+      matchedQuery: query,
+      sourceType: 'Openverse'
+    })).filter(item => item.thumb && /^https:\/\//i.test(item.thumb));
+  }
+
+  function probeImage(url, timeoutMs = 9000) {
+    return new Promise(resolve => {
+      const image = new Image();
+      const timeout = setTimeout(() => { image.src = ''; resolve(false); }, timeoutMs);
+      image.onload = () => { clearTimeout(timeout); resolve(true); };
+      image.onerror = () => { clearTimeout(timeout); resolve(false); };
+      image.referrerPolicy = 'no-referrer';
+      image.src = url;
+    });
+  }
+
+  // The flashcard app already calls fetchWikiThumb() automatically while a new
+  // English term is typed or a card is rendered. Replace its ambiguous Wikipedia
+  // page-summary lookup with the same cybersecurity-aware, licence-aware search.
+  async function findBestThumbnailForCard(term) {
+    const queryList = buildSearchQueries(term, buildQuery(term)).slice(0, 3);
+    const found = new Map();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 26000);
+    try {
+      for (const phrase of queryList) {
+        if (controller.signal.aborted) break;
+        try {
+          const url = new URL('https://commons.wikimedia.org/w/api.php');
+          url.search = new URLSearchParams({
+            action: 'query', generator: 'search', gsrsearch: phrase, gsrnamespace: '6',
+            gsrlimit: '12', prop: 'imageinfo', iiprop: 'url|mime|extmetadata',
+            iiurlwidth: '480', iiextmetadatafilter: 'ImageDescription|LicenseShortName|UsageTerms|Artist',
+            format: 'json', origin: '*'
+          }).toString();
+          const response = await fetch(url.toString(), { signal: controller.signal, mode: 'cors' });
+          if (!response.ok) continue;
+          const data = await response.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          pages.forEach(page => {
+            const info = page.imageinfo && page.imageinfo[0];
+            if (!info || !/^image\/(jpeg|png|webp)$/i.test(info.mime || '')) return;
+            const thumb = info.thumburl || info.url;
+            if (!thumb || !/^https:\/\//i.test(thumb)) return;
+            const ext = info.extmetadata || {};
+            const title = String(page.title || '').replace(/^File:/i, '');
+            const item = {
+              title, thumb, description: cleanHTML(ext.ImageDescription && ext.ImageDescription.value || ''),
+              license: cleanHTML(ext.LicenseShortName && ext.LicenseShortName.value || ext.UsageTerms && ext.UsageTerms.value || ''),
+              creator: cleanHTML(ext.Artist && ext.Artist.value || ''), tags: [],
+              sourceUrl: info.descriptionurl || '', originalUrl: info.url || thumb
+            };
+            const key = item.originalUrl.toLowerCase();
+            if (!found.has(key)) found.set(key, item);
+          });
+          if (found.size >= 8) break;
+        } catch (error) {
+          if (controller.signal.aborted) break;
+        }
+      }
+      if (found.size < 3 && !controller.signal.aborted) {
+        for (const phrase of queryList.slice(0, 2)) {
+          try {
+            const results = await searchOpenverse(phrase, controller.signal);
+            results.forEach(item => found.set(String(item.originalUrl || item.thumb).toLowerCase(), item));
+            if (found.size >= 8) break;
+          } catch (_) { if (controller.signal.aborted) break; }
+        }
+      }
+      const ranked = [...found.values()].map(item => ({ ...item, relevanceScore: relevanceForImage(item, term) }))
+        .filter(item => item.relevanceScore >= 7)
+        .sort((a, b) => b.relevanceScore - a.relevanceScore);
+      for (const item of ranked) {
+        if (!await probeImage(item.thumb)) continue;
+        const k = wordKey(term);
+        // Keep attribution and licence details with every automatically fetched image.
+        // The user can still replace it; this record is marked autoFetched, not manual approval.
+        metadata[k] = Object.assign({}, metadata[k] || {}, {
+          source: item.sourceType || 'Wikimedia Commons', sourceUrl: item.sourceUrl || '',
+          originalUrl: item.originalUrl || item.thumb, license: item.license || '',
+          licenseUrl: item.licenseUrl || '', creator: item.creator || '',
+          attribution: item.attribution || '', attributionRequired: item.attributionRequired || '',
+          title: item.title || '', alt: `${term} — ${getMeaning(term)}`,
+          previewSrc: item.thumb, publishSrc: item.thumb, autoFetched: true,
+          updatedAt: new Date().toISOString()
+        });
+        saveMetadata();
+        return item.thumb;
+      }
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function installSemanticThumbnailProvider() {
+    try {
+      if (typeof window.fetchWikiThumb !== 'function' || window.fetchWikiThumb.__cyberImageStudio) return;
+      const replacement = function (term) { return findBestThumbnailForCard(term); };
+      replacement.__cyberImageStudio = true;
+      window.fetchWikiThumb = replacement;
+    } catch (error) {
+      console.warn('[Image Studio] Could not replace the old ambiguous image lookup', error);
+    }
+  }
+
   function promptFor(term) {
     return `${STYLE}\nSubject: ${term}.\nVisual meaning: ${getMeaning(term)}.\nThe image must communicate the technical meaning accurately without relying on text.`;
   }
@@ -250,7 +531,7 @@
   function addStyles() {
     if (document.getElementById('cis-styles')) return;
     const css = `
-      #cis-launch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--panel);color:var(--text);font:700 .82rem inherit;cursor:pointer;white-space:nowrap;transition:.2s}
+      #cis-launch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--panel);color:var(--text);font:700 .82rem/1.3 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
       #cis-launch:hover{border-color:var(--accent);transform:translateY(-1px)}
       #cis-launch .cis-mark{color:var(--accent);font-size:1.05rem}
       #cis-overlay{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,7,18,.78);backdrop-filter:blur(8px)}
@@ -265,7 +546,7 @@
       .cis-field{display:grid;gap:7px;margin-bottom:13px}.cis-field label,.cis-label{font-size:.78rem;color:var(--muted);font-weight:800}
       .cis-input,.cis-select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 11px;font:inherit;font-size:.85rem;min-width:0}
       .cis-input:focus,.cis-select:focus{outline:2px solid color-mix(in srgb,var(--accent) 36%,transparent);border-color:var(--accent)}
-      .cis-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cis-btn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px;font:700 .78rem inherit;cursor:pointer;transition:.18s}.cis-btn:hover{border-color:var(--accent)}.cis-btn.primary{background:var(--btn-grad);border-color:transparent;color:#fff}.cis-btn:disabled{opacity:.55;cursor:wait}
+      .cis-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cis-btn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px;font:700 .78rem/1.3 'Cairo',sans-serif;cursor:pointer;transition:.18s}.cis-btn:hover{border-color:var(--accent)}.cis-btn.primary{background:var(--btn-grad);border-color:transparent;color:#fff}.cis-btn:disabled{opacity:.55;cursor:wait}
       .cis-help{font-size:.73rem;color:var(--muted);line-height:1.7;margin-top:8px}.cis-current{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
       .cis-current img{width:120px;height:104px;object-fit:cover;border-radius:12px;background:var(--bg);border:1px solid var(--border)}.cis-current-title{font-size:.86rem;font-weight:900;margin-bottom:6px;overflow-wrap:anywhere}.cis-meta{font-size:.7rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
       .cis-upload{border:1px dashed var(--accent);border-radius:13px;padding:13px;text-align:center;background:color-mix(in srgb,var(--accent) 5%,transparent)}.cis-upload input{display:block;width:100%;font-size:.75rem;margin-top:9px}
@@ -318,8 +599,9 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) closeStudio(); });
     document.getElementById('cis-close').addEventListener('click', closeStudio);
     document.getElementById('cis-close-footer').addEventListener('click', closeStudio);
-    document.getElementById('cis-term').addEventListener('change', event => { selectedTerm = event.target.value; syncTerm(); });
-    document.getElementById('cis-search').addEventListener('click', searchImages);
+    document.getElementById('cis-term').addEventListener('change', event => { selectedTerm = event.target.value; syncTerm(true); });
+    document.getElementById('cis-search').addEventListener('click', () => searchImages({ automatic: false }));
+    document.getElementById('cis-query').addEventListener('change', () => { if (selectedTerm) searchImages({ automatic: false }); });
     document.getElementById('cis-prompt').addEventListener('click', copyPrompt);
     document.getElementById('cis-file').addEventListener('change', onFileSelected);
     document.getElementById('cis-export').addEventListener('click', exportImageMap);
@@ -363,19 +645,23 @@
     fillTerms();
     const overlay = document.getElementById('cis-overlay');
     overlay.classList.add('cis-open'); overlay.setAttribute('aria-hidden','false');
-    syncTerm();
+    syncTerm(true);
     document.getElementById('cis-term').focus();
   }
   function closeStudio() {
     const overlay = document.getElementById('cis-overlay'); if (!overlay) return;
     overlay.classList.remove('cis-open'); overlay.setAttribute('aria-hidden','true');
   }
-  function syncTerm() {
-    const w = getWords().find(item => wordKey(item.en) === wordKey(selectedTerm));
+  function syncTerm(autoSearch = false) {
     const query = document.getElementById('cis-query'); if (query) query.value = buildQuery(selectedTerm);
     refreshCurrentPreview();
-    renderResults(lastResults);
-    const count = document.getElementById('cis-result-count'); if (count) count.textContent = lastResults.length ? String(lastResults.length) : '';
+    lastResults = [];
+    renderResults([]);
+    const count = document.getElementById('cis-result-count'); if (count) count.textContent = '';
+    if (autoSearch && selectedTerm) {
+      clearTimeout(autoSearchTimer);
+      autoSearchTimer = setTimeout(() => searchImages({ automatic: true }), 280);
+    }
   }
   function currentSrc() {
     if (!selectedTerm) return '';
@@ -417,7 +703,7 @@
       const body = document.createElement('div'); body.className = 'cis-result-body';
       const title = document.createElement('div'); title.className = 'cis-result-title'; title.textContent = item.title;
       const meta = document.createElement('div'); meta.className = 'cis-result-meta';
-      meta.textContent = `${item.license || tr('license') + ': —'}${item.creator ? ' · ' + item.creator : ''}`;
+      meta.textContent = `${item.license || tr('license') + ': —'}${item.creator ? ' · ' + item.creator : ''}${item.matchedQuery ? ' · ' + item.matchedQuery : ''}`;
       const actions = document.createElement('div'); actions.className = 'cis-result-actions';
       const use = document.createElement('button'); use.className = 'cis-btn primary'; use.type = 'button'; use.textContent = tr('useImage');
       use.addEventListener('click', () => approveResult(item));
@@ -426,61 +712,140 @@
     });
   }
 
-  async function searchImages() {
+  async function searchImages(options = {}) {
     if (!selectedTerm) return;
-    const button = document.getElementById('cis-search'); button.disabled = true; button.textContent = tr('searching');
-    setStatus('');
-    const q = document.getElementById('cis-query').value.trim();
-    if (!q) { button.disabled = false; button.textContent = tr('search'); return; }
+    const automatic = options.automatic === true;
+    const mySearch = ++searchSequence;
+    if (activeSearchController) activeSearchController.abort();
+    const controller = new AbortController();
+    activeSearchController = controller;
+    const button = document.getElementById('cis-search');
+    if (!automatic) { button.disabled = true; button.textContent = tr('searching'); }
+    setStatus(automatic ? tr('autoSearching') : '');
+
+    const termAtStart = selectedTerm;
+    const userQuery = document.getElementById('cis-query').value.trim();
+    const queries = buildSearchQueries(termAtStart, userQuery);
+    const found = new Map();
+    const failures = [];
+
     try {
-      const url = new URL('https://commons.wikimedia.org/w/api.php');
-      url.search = new URLSearchParams({
-        action: 'query', generator: 'search', gsrsearch: q, gsrnamespace: '6', gsrlimit: '15',
-        prop: 'imageinfo', iiprop: 'url|mime|extmetadata', iiurlwidth: '640', format: 'json', origin: '*'
-      }).toString();
-      const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 18000);
-      const response = await fetch(url.toString(), { signal: controller.signal, mode: 'cors' }); clearTimeout(timeout);
-      if (!response.ok) throw new Error('Search unavailable');
-      const data = await response.json();
-      const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-      const items = pages.map(page => {
-        const info = page.imageinfo && page.imageinfo[0]; if (!info) return null;
-        const mime = String(info.mime || '').toLowerCase();
-        if (!/^image\/(jpeg|png|webp)$/.test(mime)) return null;
-        const thumb = info.thumburl || info.url; if (!thumb || !/^https:\/\//i.test(thumb)) return null;
-        const ext = info.extmetadata || {};
-        const fileName = String(page.title || '').replace(/^File:/i, '');
-        const sourceUrl = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(String(page.title || '').replace(/ /g, '_'));
-        return {
-          title: fileName,
-          thumb,
-          originalUrl: info.url || thumb,
-          sourceUrl,
-          license: cleanHTML(ext.LicenseShortName && ext.LicenseShortName.value || ext.UsageTerms && ext.UsageTerms.value || ''),
-          licenseUrl: extractHref(ext.LicenseUrl && ext.LicenseUrl.value || ''),
-          creator: cleanHTML(ext.Artist && ext.Artist.value || ''),
-          attribution: cleanHTML(ext.Attribution && ext.Attribution.value || ''),
-          attributionRequired: cleanHTML(ext.AttributionRequired && ext.AttributionRequired.value || '')
-        };
-      }).filter(Boolean);
-      lastResults = items; renderResults(items);
-      document.getElementById('cis-result-count').textContent = `${items.length}`;
-      if (!items.length) setStatus(tr('noResults'));
+      // Wikimedia Commons first because it exposes original file and licensing metadata.
+      for (const searchPhrase of queries) {
+        if (mySearch !== searchSequence || controller.signal.aborted) return;
+        const url = new URL('https://commons.wikimedia.org/w/api.php');
+        url.search = new URLSearchParams({
+          action: 'query', generator: 'search', gsrsearch: searchPhrase,
+          gsrnamespace: '6', gsrlimit: '15', prop: 'imageinfo',
+          iiprop: 'url|mime|extmetadata', iiurlwidth: '640',
+          iiextmetadatafilter: 'ImageDescription|LicenseShortName|UsageTerms|Artist|Attribution|LicenseUrl',
+          format: 'json', origin: '*'
+        }).toString();
+        try {
+          const response = await fetch(url.toString(), { signal: controller.signal, mode: 'cors' });
+          if (!response.ok) { failures.push(`Commons ${response.status}`); continue; }
+          const data = await response.json();
+          if (data && data.error) { failures.push(data.error.info || 'Commons API error'); continue; }
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          pages.forEach(page => {
+            const info = page.imageinfo && page.imageinfo[0]; if (!info) return;
+            const mime = String(info.mime || '').toLowerCase();
+            if (!/^image\/(jpeg|png|webp)$/.test(mime)) return;
+            const thumb = info.thumburl || info.url; if (!thumb || !/^https:\/\//i.test(thumb)) return;
+            const ext = info.extmetadata || {};
+            const fileTitle = String(page.title || '');
+            const fileName = fileTitle.replace(/^File:/i, '');
+            const sourceUrl = info.descriptionurl || ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(fileTitle.replace(/ /g, '_')));
+            const item = {
+              title: fileName, thumb, originalUrl: info.url || thumb, sourceUrl,
+              license: cleanHTML(ext.LicenseShortName && ext.LicenseShortName.value || ext.UsageTerms && ext.UsageTerms.value || ''),
+              licenseUrl: extractHref(ext.LicenseUrl && ext.LicenseUrl.value || ''),
+              creator: cleanHTML(ext.Artist && ext.Artist.value || ''),
+              attribution: cleanHTML(ext.Attribution && ext.Attribution.value || ''),
+              attributionRequired: cleanHTML(ext.AttributionRequired && ext.AttributionRequired.value || ''),
+              description: cleanHTML(ext.ImageDescription && ext.ImageDescription.value || ext.ObjectName && ext.ObjectName.value || ''),
+              matchedQuery: searchPhrase, sourceType: 'Wikimedia Commons'
+            };
+            const dedupeKey = item.originalUrl.toLowerCase();
+            if (!found.has(dedupeKey)) found.set(dedupeKey, item);
+          });
+          // Keep the requests sequential and stop once we have a reasonable shortlist.
+          if (found.size >= 12) break;
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          failures.push(error && error.message ? error.message : 'Commons request failed');
+        }
+      }
+
+      // Openverse is a second source, not an alternative UI action. It is queried
+      // automatically when Commons returns too few candidates.
+      if (found.size < 5 && mySearch === searchSequence && !controller.signal.aborted) {
+        const openverseQueries = queries.slice(0, 2);
+        for (const phrase of openverseQueries) {
+          if (mySearch !== searchSequence || controller.signal.aborted) return;
+          try {
+            const results = await searchOpenverse(phrase, controller.signal);
+            results.forEach(item => {
+              const dedupeKey = String(item.originalUrl || item.thumb).toLowerCase();
+              if (!found.has(dedupeKey)) found.set(dedupeKey, item);
+            });
+            if (found.size >= 10) break;
+          } catch (error) {
+            if (controller.signal.aborted) return;
+            failures.push(error && error.message ? error.message : 'Openverse request failed');
+          }
+        }
+      }
+
+      if (mySearch !== searchSequence || termAtStart !== selectedTerm) return;
+      const items = [...found.values()].map(item => Object.assign(item, {
+        relevanceScore: relevanceForImage(item, termAtStart)
+      })).filter(item => item.relevanceScore > 0)
+        .sort((a, b) => b.relevanceScore - a.relevanceScore)
+        .slice(0, 18);
+
+      lastResults = items;
+      renderResults(items);
+      document.getElementById('cis-result-count').textContent = String(items.length);
+
+      if (!items.length) {
+        setStatus(automatic ? tr('autoNoMatch') : `${tr('noResults')}${failures.length ? ' · ' + failures[0] : ''}`, !automatic);
+        return;
+      }
+
+      const best = items[0];
+      if (automatic && mayAutoApprove(best, termAtStart)) {
+        approveResult(best, true);
+        return;
+      }
+      setStatus(automatic ? tr('autoNeedsReview') : `${items.length} ${lang() === 'ar' ? 'نتيجة مرتبة حسب صلتها بالمصطلح' : 'results ranked by relevance'}`);
     } catch (error) {
-      console.warn('[Image Studio] Search failed', error); lastResults = []; renderResults([]); setStatus(tr('statusError'), true);
-    } finally { button.disabled = false; button.textContent = tr('search'); }
+      if (mySearch !== searchSequence || controller.signal.aborted) return;
+      console.warn('[Image Studio] Search failed', error);
+      lastResults = [];
+      renderResults([]);
+      const detail = error && error.name === 'AbortError' ? 'Search timed out' : (error && error.message ? error.message : 'Unknown search error');
+      setStatus(`${tr('statusError')} (${detail})`, true);
+    } finally {
+      if (mySearch === searchSequence) {
+        button.disabled = false;
+        button.textContent = tr('search');
+        activeSearchController = null;
+      }
+    }
   }
 
-  function approveResult(item) {
+  function approveResult(item, automatic = false) {
     const meta = {
-      source: 'Wikimedia Commons', sourceUrl: item.sourceUrl, originalUrl: item.originalUrl,
+      source: item.sourceType || 'Wikimedia Commons', sourceUrl: item.sourceUrl, originalUrl: item.originalUrl,
       license: item.license, licenseUrl: item.licenseUrl, creator: item.creator,
       attribution: item.attribution, attributionRequired: item.attributionRequired,
       title: item.title, alt: `${selectedTerm} — ${getMeaning(selectedTerm)}`,
-      publishSrc: item.thumb
+      publishSrc: item.thumb, autoFetched: false
     };
     if (saveLocalImage(selectedTerm, item.thumb, meta)) {
-      setStatus(tr('statusReady')); refreshCurrentPreview();
+      setStatus(automatic ? tr('autoFound') : tr('statusReady'));
+      refreshCurrentPreview();
     }
   }
 
@@ -522,9 +887,33 @@
       const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
     });
   }
-  function downloadSelectedAsset() {
-    if (!selectedAssetBlob || !selectedAssetName) { setStatus(tr('statusError'), true); return; }
-    downloadBlob(selectedAssetBlob, selectedAssetName, 'image/webp');
+  async function downloadSelectedAsset() {
+    // The in-memory Blob disappears after a page refresh. Rebuild it from the
+    // persisted data URL so the asset can still be downloaded from localStorage.
+    const k = wordKey(selectedTerm);
+    const custom = activeCustomImages()['user:' + k];
+    if (!custom || !/^data:image\/(?:jpeg|png|webp);base64,/i.test(custom)) {
+      setStatus(tr('statusError'), true);
+      return;
+    }
+    try {
+      const meta = metadata[k] || {};
+      const path = String(meta.assetPath || meta.publishSrc || '');
+      const safeName = path.split('/').pop();
+      const slug = k.replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') || 'cyber-term';
+      const filename = safeName && /^[a-z0-9._-]+\.webp$/i.test(safeName) ? safeName : `${slug}.webp`;
+      let blob = selectedAssetBlob;
+      // Never reuse the last uploaded Blob for a different selected term.
+      if (!blob || selectedAssetName !== filename) {
+        const response = await fetch(custom);
+        if (!response.ok) throw new Error('Could not restore image data');
+        blob = await response.blob();
+      }
+      downloadBlob(blob, filename, 'image/webp');
+    } catch (error) {
+      console.warn('[Image Studio] Could not download saved asset', error);
+      setStatus(tr('statusError'), true);
+    }
   }
   function downloadBlob(blob, filename, type) {
     const url = URL.createObjectURL(new Blob([blob], { type: type || blob.type || 'application/octet-stream' }));
@@ -575,6 +964,7 @@
   function init() {
     if (!document.body) return;
     createUI();
+    installSemanticThumbnailProvider();
     installPublishedMapSupport();
     loadPublishedMap();
     // Keep labels in sync when the host app switches Arabic / English.
