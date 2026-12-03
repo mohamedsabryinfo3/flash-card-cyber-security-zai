@@ -1,7 +1,0 @@
-التحديث المطلوب:
-1) استبدل image-studio.js بالنسخة الجديدة v1.1.
-2) لا تضف script tag جديدًا؛ index.html الحالي يستدعي image-studio.js بالفعل.
-3) لا تستبدل image-map.json الحالي إن كان يحتوي على صور منشورة.
-4) احفظ Commit في GitHub وانتظر Vercel.
-5) حدّث الموقع بـ Ctrl+Shift+R.
-6) افتح Image Studio واختر Reconnaissance أو Phishing. سيبدأ البحث تلقائيًا.
