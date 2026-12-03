@@ -9,11 +9,14 @@ module.exports = async (req, res) => {
     await ensureSchema();
     await seedIfEmpty(); // أول تشغيل؟ تُزرع الكلمات والصور الافتراضية تلقائيًا
 
-    // الكلمات الظاهرة فقط (hidden=false): الافتراضية ثم إضافات المستخدم بترتيب الإدراج
+    // الكلمات الظاهرة فقط: الافتراضية حسب ترتيبها، ثم إضافات المستخدم والأحدث أولًا
     const raw = await sql`
       SELECT en, ar, cat, is_default FROM words
       WHERE hidden = false
-      ORDER BY is_default DESC, sort_order ASC, id ASC`;
+      ORDER BY is_default DESC,
+               CASE WHEN is_default = true THEN sort_order END ASC,
+               CASE WHEN is_default = false THEN sort_order END DESC,
+               id ASC`;
 
     // الصور: نعيد فقط المفاتيح + نوع المصدر (البيانات الثقيلة عبر /api/image/:key)
     const imgKeys = await sql`SELECT word_key, source FROM images`;

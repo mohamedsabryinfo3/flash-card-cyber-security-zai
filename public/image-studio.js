@@ -487,6 +487,12 @@
     const store = activeCustomImages();
     if (store) delete store['user:' + k];
     try { if (typeof saveUserImgs === 'function') saveUserImgs(); } catch (_) {}
+    // حذف الصورة من المصدر المركزي صراحةً؛ حذفها من كاش المتصفح وحده لا يكفي.
+    try {
+      if (location.protocol !== 'file:') {
+        fetch('/api/image-remove/' + encodeURIComponent(k), { method: 'DELETE' }).catch(() => {});
+      }
+    } catch (_) {}
     delete metadata[k];
     saveMetadata();
     if (typeof applyWordImgToCards === 'function') {

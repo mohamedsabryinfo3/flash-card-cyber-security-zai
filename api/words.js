@@ -32,12 +32,14 @@ module.exports = async (req, res) => {
     if (body.action === "migrate") {
       const { custom = [], hidden = [], edits = {} } = body;
       let added = 0, edited = 0, hid = 0;
+      const currentOrder = await sql`SELECT COALESCE(MAX(sort_order), 0) AS m FROM words WHERE is_default = false`;
+      let nextOrder = Number(currentOrder[0].m || 0) + (Array.isArray(custom) ? custom.length : 0);
       for (const w of custom) {
         if (!w || !w.en || !w.ar) continue;
         const k = key(w.en);
         await sql`
           INSERT INTO words (word_key, en, ar, cat, is_default, sort_order)
-          VALUES (${k}, ${w.en.trim()}, ${w.ar.trim()}, ${(w.cat || "عام").trim()}, false, 0)
+          VALUES (${k}, ${w.en.trim()}, ${w.ar.trim()}, ${(w.cat || "عام").trim()}, false, ${nextOrder--})
           ON CONFLICT (word_key) DO UPDATE SET en = EXCLUDED.en, ar = EXCLUDED.ar, cat = EXCLUDED.cat`;
         added++;
       }
@@ -130,7 +132,8 @@ module.exports = async (req, res) => {
     if (body.action === "import") {
       const arr = Array.isArray(body.words) ? body.words : [];
       let added = 0;
-      for (const w of arr) {
+      // الإدخال العكسي يحافظ على ترتيب الملف عند عرض الأحدث أولًا.
+      for (const w of arr.slice().reverse()) {
         if (!w || !w.en || !w.ar) continue;
         const k = key(w.en);
         const dup = await sql`SELECT 1 FROM words WHERE word_key = ${k}`;
