@@ -547,6 +547,7 @@
       <!-- رفع صورة معبّرة يدويًا: لو الصورة التلقائية غير مناسبة — تُضغط وتُقص تلقائيًا -->
       <div class="img-upload-row">
         <button type="button" class="btn tiny" id="uploadImgBtn"></button>
+        <button type="button" class="btn tiny" id="searchOnlineImgBtn" data-i18n="searchOnlineImgBtn">🔎 اختر صورة من 3 اقتراحات</button>
         <button type="button" class="btn tiny ghost hidden" id="restoreImgBtn"></button>
         <input type="file" id="imgFileInput" accept="image/*" hidden>
       </div>
@@ -668,10 +669,11 @@ const I18N = {
     empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
     modalTitle: "➕ إضافة كلمة جديدة",
     modalSub: "ستُضاف فورًا في بداية القائمة وتُحفظ تلقائيًا في متصفحك.",
-    iconPreview: "صورة المصطلح تُختار تلقائيًا من معنى الكلمة (صورة مدمجة أو من ويكيبيديا) — دي اللي هتظهر تحتها على البطاقة",
-    imgSearching: "جارٍ البحث عن صورة معبّرة عن الكلمة... ستظهر فورًا تلقائيًا",
-    uploadImgBtn: "🖼️ رفع صورة معبّرة من جهازي", uploadImgBtnTitle: "لو الصورة التلقائية غير مناسبة: ارفع صورتك — تُقص وتُضغط تلقائيًا",
-    restoreImgBtn: "↩️ استعادة الصورة التلقائية", restoreImgBtnTitle: "حذف صورتك المرفوعة والعودة للصورة التلقائية",
+    iconPreview: "اختر صورة تعبّر عن المصطلح من الاقتراحات الثلاثة قبل حفظ الكلمة",
+    imgSearching: "استخدم زر «اختر صورة من 3 اقتراحات» لتحديد الصورة المناسبة",
+    uploadImgBtn: "🖼️ رفع صورة معبّرة من جهازي", uploadImgBtnTitle: "ارفع صورتك — تُقص وتُضغط تلقائيًا",
+    searchOnlineImgBtn: "🔎 اختر صورة من 3 اقتراحات",
+    restoreImgBtn: "↩️ استعادة الصورة", restoreImgBtnTitle: "حذف صورتك المرفوعة والعودة للصورة التلقائية",
     imgUploadedTpl: "🖼️ رُفعت الصورة وضُغطت تلقائيًا — ظهرت على البطاقة فورًا",
     imgUploadFail: "⚠️ تعذّر قراءة الصورة — جرّب صورة أخرى (JPG/PNG/WebP)",
     imgUploadNeedWord: "⚠️ اكتب الكلمة بالإنجليزية أولًا ثم ارفع صورتها",
@@ -748,10 +750,11 @@ const I18N = {
     empty: "😕 No matching results — try another word or add a new one.",
     modalTitle: "➕ Add New Word",
     modalSub: "It will appear at the top of the list instantly and save automatically in your browser.",
-    iconPreview: "The term's image is chosen automatically from the word's meaning (embedded or fetched from Wikipedia) — this is what will appear under it on the card",
-    imgSearching: "Searching for a meaningful image for this word... it will appear automatically",
-    uploadImgBtn: "🖼️ Upload a meaningful image", uploadImgBtnTitle: "If the automatic image doesn't fit: upload yours — it's cropped and compressed automatically",
-    restoreImgBtn: "↩️ Restore automatic image", restoreImgBtnTitle: "Remove your uploaded image and go back to the automatic one",
+    iconPreview: "Choose the visual that best represents the term from three suggestions before saving",
+    imgSearching: "Use “Choose from 3 image suggestions” to select the right visual",
+    uploadImgBtn: "🖼️ Upload a meaningful image", uploadImgBtnTitle: "Upload your own image — it is cropped and compressed automatically",
+    searchOnlineImgBtn: "🔎 Choose from 3 image suggestions",
+    restoreImgBtn: "↩️ Restore image", restoreImgBtnTitle: "Remove your uploaded image and go back to the automatic one",
     imgUploadedTpl: "🖼️ Image uploaded, cropped and compressed — shown on the card instantly",
     imgUploadFail: "⚠️ Couldn't read the image — try another one (JPG/PNG/WebP)",
     imgUploadNeedWord: "⚠️ Type the word in English first, then upload its image",
@@ -874,6 +877,8 @@ function applyLang() {
   // أزرار رفع/استعادة صورة الكلمة (نص + تلميش)
   uploadImgBtn.textContent = L.uploadImgBtn;
   uploadImgBtn.title = L.uploadImgBtnTitle;
+  const searchOnlineImgBtn = document.getElementById("searchOnlineImgBtn");
+  if (searchOnlineImgBtn) searchOnlineImgBtn.textContent = L.searchOnlineImgBtn;
   restoreImgBtn.textContent = L.restoreImgBtn;
   restoreImgBtn.title = L.restoreImgBtnTitle;
   const eb = document.getElementById("editBtn");
@@ -1110,21 +1115,9 @@ function scheduleImgRetry(k, en) {
   imgRetryTimers.set(k, tm);
 }
 function fetchWordImage(en) {
+  // لا نعتمد صورة واحدة تلقائيًا؛ صور البحث لا تُحفظ إلا بعد اختيار المستخدم.
   const k = key(en);
-  if (wordImage(k)) return Promise.resolve(wordImage(k));
-  if (imgPending.has(k)) return imgPending.get(k);
-  const p = fetchWikiThumb(en).then(u => {
-    imgPending.delete(k);
-    if (u) { imgFailCounts.delete(k); cacheWordImg(k, u); applyWordImgToCards(k, u); }
-    else {
-      imgFetched.delete(k); // اسمح بمحاولة جديدة في العرض القادم
-      scheduleImgRetry(k, en); // وأعد المحاولة تلقائيًا خلال 30 ثانية
-      document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-img-box').forEach(b => b.classList.remove("fetching"));
-    }
-    return u;
-  });
-  imgPending.set(k, p);
-  return p;
+  return Promise.resolve(wordImage(k) || null);
 }
 // جلب صورة تعكس معنى المصطلح تلقائيًا — سلسلة متعددة الطبقات:
 // 1) ملخص ويكيبيديا المباشر  2) بحث ويكيبيديا بسياق "computer security" (يحل صفحات التوضيح
@@ -1357,8 +1350,7 @@ function makeCard(w) {
       ? '<img src="' + img + '" alt="" loading="lazy"' +
         ' onerror="this.closest(\'.word-img-box\').innerHTML=this.closest(\'.word-img-box\').dataset.fallback; this.remove();">'
       : fallbackSVG;
-    // لا صورة بعد؟ نبض خفيف يوضح أن البحث عن صورة جارٍ (تُبدَّل بالصورة فور جاهزيتها)
-    if (!img) box.classList.add("fetching");
+    // لا توجد صورة مختارة بعد؛ تظهر الأيقونة حتى يختار المستخدم صورة من الاقتراحات.
     return box;
   };
 
@@ -1396,12 +1388,7 @@ function makeCard(w) {
   ed.addEventListener("click", e => { e.stopPropagation(); openEditModal(w, isDefault); });
   card.append(ed);
 
-  // كلمة جديدة بلا صورة؟ تُجلب صورتها تلقائيًا عبر الطابور المهذّب (حد 429 لتدفّق الطلبات)
-  // — المعاينة في نافذة الإضافة تجلب فورًا بلا انتظار (أولوية)، والبطاقات عبر الطابور
-  if (!wordImage(k) && !imgFetched.has(k)) {
-    imgFetched.add(k);
-    enqueueImg(w.en);
-  }
+  // لا نرسل بحثًا تلقائيًا لكل بطاقة. اختيار الصور يتم يدويًا من قائمة الاقتراحات الثلاثة.
 
   // الضغط على البطاقة → قلب للوجه الخلفي (يشمل اللمس) — ما لم تكن نقرة نهاية سحب
   card.addEventListener("click", () => { if (!justDragged) card.classList.toggle("flipped"); });
@@ -1592,13 +1579,7 @@ function updateIconPreview() {
   ipTxt.textContent = en ? t("imgSearching") : t("iconPreview");
   if (!en) return;
   // كلمة جديدة؟ صورتها تظهر في المعاينة فور جاهزيتها — والجلب الموحد يتكفل بتحديث البطا�
-  fetchWordImage(en).then(u => {
-    if (!u || my !== previewToken) return;
-    if (key(document.getElementById("enInput").value.trim()) === k) {
-      setPreviewImg(u);
-      ipTxt.textContent = t("iconPreview");
-    }
-  });
+  // لا نختار صورة تلقائيًا؛ زر الاقتراحات يفتح شاشة اختيار الصور الثلاث.
 }
 ["enInput", "arInput", "catInput"].forEach(id =>
   document.getElementById(id).addEventListener("input", updateIconPreview)
@@ -1647,36 +1628,64 @@ restoreImgBtn.addEventListener("click", () => {
    ويترك حقل العربية فارغًا، تُترجم فورًا وتظهر في حقل الترجمة (قابلة للتعديل بعدها).
    التعديل اليدوي لحقلي العربية أو الإنجليزية يلغي الترجمة التلقائية لهذه الكلمة. */
 let autoTransToken = 0;
-document.getElementById("enInput").addEventListener("input", () => {
-  const en = document.getElementById("enInput").value.trim();
-  const arEl = document.getElementById("arInput");
-  const my = ++autoTransToken;
-  if (!en || !hasLatinText(en) || arEl.value.trim() || editTarget) return;
-  // مهلة قصيرة: ننتظر حتى يكفّ المستخدم عن الكتابة قبل طلب الترجمة
+let autoTransTimer = null;
+const enInputEl = document.getElementById("enInput");
+const arInputEl = document.getElementById("arInput");
+
+function clearGeneratedTranslation() {
+  // نمسح فقط الترجمة التي أنشأها الموقع، ولا نمسح كتابة المستخدم اليدوية.
+  if (arInputEl.dataset.autoTranslation === "true") {
+    arInputEl.value = "";
+    arInputEl.dataset.autoTranslation = "false";
+    arInputEl.classList.remove("auto-filled");
+  }
+}
+function resetTranslationState() {
+  autoTransToken++;
   clearTimeout(autoTransTimer);
+  arInputEl.dataset.autoTranslation = "false";
+  arInputEl.classList.remove("auto-filled");
+}
+
+enInputEl.addEventListener("input", () => {
+  const my = ++autoTransToken;
+  clearTimeout(autoTransTimer);
+  clearGeneratedTranslation();
+
+  const en = enInputEl.value.trim();
+  if (!en) return; // حذف الكلمة يمسح ترجمتها الآلية أيضًا.
+  if (!hasLatinText(en) || arInputEl.value.trim() || editTarget) return;
+
+  // انتظر حتى يتوقف المستخدم عن الكتابة حتى لا نترجم جزءًا من كلمة أو عبارة.
   autoTransTimer = setTimeout(async () => {
-    const cur = document.getElementById("enInput").value.trim();
-    if (my !== autoTransToken || !cur || arEl.value.trim()) return;
-    const tr = await translateWord(cur, "en", "ar");
-    if (my !== autoTransToken) return; // كتب شيئًا آخر أثناء الترجمة
-    if (tr && !arEl.value.trim()) {
-      arEl.value = tr;
-      arEl.classList.add("auto-filled");
+    const cur = enInputEl.value.trim();
+    if (my !== autoTransToken || cur !== en || !cur || arInputEl.value.trim()) return;
+    const translated = await translateWord(cur, "en", "ar");
+    if (my !== autoTransToken || enInputEl.value.trim() !== cur) return;
+    if (translated && !arInputEl.value.trim()) {
+      arInputEl.value = translated;
+      arInputEl.dataset.autoTranslation = "true";
+      arInputEl.classList.add("auto-filled");
       updateIconPreview();
     }
-  }, 600);
+  }, 1250);
 });
-let autoTransTimer;
-// أي تعديل يدوي في حقل العربية يزيل إبراز التعبئة التلقائية
-document.getElementById("arInput").addEventListener("input", () =>
-  document.getElementById("arInput").classList.remove("auto-filled")
-);
+
+// أي كتابة بشرية في الترجمة تحولها إلى ترجمة يدوية ولا نغيّرها تلقائيًا.
+arInputEl.addEventListener("input", () => {
+  autoTransToken++;
+  clearTimeout(autoTransTimer);
+  arInputEl.dataset.autoTranslation = "false";
+  arInputEl.classList.remove("auto-filled");
+});
 // وسم واضح على الترجمة المعبأة تلقائيًا (حتى يعرف المستخدم أنها قابلة للتعديل)
 document.head.insertAdjacentHTML("beforeend",
   '<style>#arInput.auto-filled{border-color:color-mix(in srgb, var(--accent) 55%, var(--border));box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}</style>');
 
 function openModal() {
   editTarget = null;
+  document.getElementById("addForm").reset();
+  resetTranslationState();
   modalTitleEl.textContent = t("modalTitle");
   modalSubEl.textContent = t("modalSub");
   saveBtnEl.textContent = t("save");
@@ -1693,16 +1702,36 @@ function openEditModal(w, isDefault) {
   document.getElementById("enInput").value = w.en;
   document.getElementById("arInput").value = w.ar;
   document.getElementById("catInput").value = w.cat;
+  resetTranslationState();
   overlay.classList.remove("hidden");
   updateIconPreview();
   document.getElementById("enInput").focus();
 }
-function closeModal() { overlay.classList.add("hidden"); }
+function closeModal() {
+  overlay.classList.add("hidden");
+  autoTransToken++;
+  clearTimeout(autoTransTimer);
+}
 
 document.getElementById("addBtn").addEventListener("click", openModal);
 document.getElementById("closeModal").addEventListener("click", closeModal);
 document.getElementById("cancelBtn").addEventListener("click", closeModal);
-overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
+// لا نغلق نافذة الإضافة عند الضغط على الخلفية؛ الإغلاق من زر الإغلاق أو إلغاء فقط.
+document.querySelector("#overlay .modal").addEventListener("click", e => e.stopPropagation());
+
+document.getElementById("searchOnlineImgBtn").addEventListener("click", () => {
+  const en = enInputEl.value.trim();
+  if (!en || !hasLatinText(en)) {
+    toast(t("imgUploadNeedWord"), true);
+    enInputEl.focus();
+    return;
+  }
+  if (typeof window.openCyberImageStudioForTerm === "function") {
+    window.openCyberImageStudioForTerm(en, arInputEl.value.trim(), document.getElementById("catInput").value.trim());
+  } else {
+    toast(t("imgUploadFail"), true);
+  }
+});
 
 document.getElementById("addForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -2239,6 +2268,5 @@ applyLang();
   } catch (e) { /* فشل الجلب → تُستخدم القائمة المدمجة */ }
 })();
 </script>
-  <script src="./image-studio.js" defer></script>
 </body>
 </html>

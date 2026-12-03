@@ -1,0 +1,9 @@
+أضف السطر التالي مرة واحدة فقط داخل index.html، بعد سكربت التطبيق الحالي وقبل </body> مباشرة:
+
+<script src="./image-studio.js" defer></script>
+
+مهم:
+- لا تستبدل index.html كاملًا.
+- لا تحذف سكربت التطبيق الحالي أو أي كود منه.
+- ارفع image-studio.js و image-map.json إلى نفس مستوى index.html.
+- أنشئ مجلد images في جذر المشروع وضع فيه صور WebP التي تنزّلها من Image Studio.

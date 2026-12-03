@@ -103,6 +103,8 @@
   let publishedImages = {};
   let metadata = readJSON(localStorage.getItem(META_KEY), {});
   let selectedTerm = '';
+  let temporaryWord = null;
+  let returnToAddModal = false;
   let selectedAssetBlob = null;
   let selectedAssetName = '';
   let lastResults = [];
@@ -165,7 +167,10 @@
     catch (_) { setStatus(tr('statusError'), true); return false; }
   }
   function getWord(term) {
-    return getWords().find(item => wordKey(item.en) === wordKey(term)) || { en: String(term || ''), ar: '', cat: '' };
+    if (temporaryWord && wordKey(temporaryWord.en) === wordKey(term)) return temporaryWord;
+    const saved = getWords().find(item => wordKey(item.en) === wordKey(term));
+    if (saved) return saved;
+    return { en: String(term || ''), ar: '', cat: '' };
   }
   function getMeaning(term) {
     const value = String(term || '').trim();
@@ -433,12 +438,19 @@
 
   function installSemanticThumbnailProvider() {
     try {
-      if (typeof window.fetchWikiThumb !== 'function' || window.fetchWikiThumb.__cyberImageStudio) return;
-      const replacement = function (term) { return findBestThumbnailForCard(term); };
-      replacement.__cyberImageStudio = true;
-      window.fetchWikiThumb = replacement;
+      // لا نضع صورة بحث عشوائية على البطاقة تلقائيًا؛ المستخدم يختار واحدة من الاقتراحات الثلاثة.
+      const currentImage = function (term) {
+        try { return typeof wordImage === 'function' ? (wordImage(wordKey(term)) || null) : null; }
+        catch (_) { return null; }
+      };
+      const noSilentThumb = function (term) { return Promise.resolve(currentImage(term)); };
+      noSilentThumb.__cyberImageStudio = true;
+      window.fetchWikiThumb = noSilentThumb;
+      const noSilentFetch = function (term) { return Promise.resolve(currentImage(term)); };
+      noSilentFetch.__cyberImageStudio = true;
+      window.fetchWordImage = noSilentFetch;
     } catch (error) {
-      console.warn('[Image Studio] Could not replace the old ambiguous image lookup', error);
+      console.warn('[Image Studio] Could not disable silent image assignment', error);
     }
   }
 
@@ -596,7 +608,7 @@
         <div class="cis-footer"><small data-cis="publishGuide"></small><div class="cis-actions"><button class="cis-btn primary" id="cis-export" type="button"></button><button class="cis-btn" id="cis-close-footer" type="button"></button></div></div>
       </section>`;
     document.body.appendChild(overlay);
-    overlay.addEventListener('click', event => { if (event.target === overlay) closeStudio(); });
+    // لا تغلق النافذة عند أي نقرة خارجية أو على الخلفية؛ الإغلاق من أزرار الإغلاق فقط.
     document.getElementById('cis-close').addEventListener('click', closeStudio);
     document.getElementById('cis-close-footer').addEventListener('click', closeStudio);
     document.getElementById('cis-term').addEventListener('change', event => { selectedTerm = event.target.value; syncTerm(true); });
@@ -628,6 +640,7 @@
   function fillTerms() {
     const select = document.getElementById('cis-term'); if (!select) return;
     const list = getWords();
+    if (temporaryWord && !list.some(w => wordKey(w.en) === wordKey(temporaryWord.en))) list.unshift(temporaryWord);
     select.replaceChildren();
     if (!list.length) {
       const option = document.createElement('option'); option.value = ''; option.textContent = tr('noTerms'); select.appendChild(option); return;
@@ -648,9 +661,24 @@
     syncTerm(true);
     document.getElementById('cis-term').focus();
   }
+
+  function openCyberImageStudioForTerm(term, arabicMeaning = '', category = '') {
+    const cleanTerm = String(term || '').trim();
+    if (!cleanTerm) return;
+    temporaryWord = { en: cleanTerm, ar: String(arabicMeaning || '').trim(), cat: String(category || '').trim() };
+    selectedTerm = cleanTerm;
+    returnToAddModal = true;
+    openStudio();
+  }
+  window.openCyberImageStudioForTerm = openCyberImageStudioForTerm;
   function closeStudio() {
     const overlay = document.getElementById('cis-overlay'); if (!overlay) return;
     overlay.classList.remove('cis-open'); overlay.setAttribute('aria-hidden','true');
+    if (returnToAddModal) {
+      returnToAddModal = false;
+      temporaryWord = null;
+      try { if (typeof updateIconPreview === 'function') updateIconPreview(); } catch (_) {}
+    }
   }
   function syncTerm(autoSearch = false) {
     const query = document.getElementById('cis-query'); if (query) query.value = buildQuery(selectedTerm);
@@ -802,7 +830,7 @@
         relevanceScore: relevanceForImage(item, termAtStart)
       })).filter(item => item.relevanceScore > 0)
         .sort((a, b) => b.relevanceScore - a.relevanceScore)
-        .slice(0, 18);
+        .slice(0, 3);
 
       lastResults = items;
       renderResults(items);
@@ -813,12 +841,7 @@
         return;
       }
 
-      const best = items[0];
-      if (automatic && mayAutoApprove(best, termAtStart)) {
-        approveResult(best, true);
-        return;
-      }
-      setStatus(automatic ? tr('autoNeedsReview') : `${items.length} ${lang() === 'ar' ? 'نتيجة مرتبة حسب صلتها بالمصطلح' : 'results ranked by relevance'}`);
+      setStatus(automatic ? tr('autoNeedsReview') : (items.length + ' ' + (lang() === 'ar' ? 'اقتراحات مرتبة حسب صلتها بالمصطلح — اختر الأنسب' : 'ranked suggestions — choose the best match')));
     } catch (error) {
       if (mySearch !== searchSequence || controller.signal.aborted) return;
       console.warn('[Image Studio] Search failed', error);
@@ -844,8 +867,9 @@
       publishSrc: item.thumb, autoFetched: false
     };
     if (saveLocalImage(selectedTerm, item.thumb, meta)) {
-      setStatus(automatic ? tr('autoFound') : tr('statusReady'));
+      setStatus(tr('statusReady'));
       refreshCurrentPreview();
+      if (returnToAddModal) closeStudio();
     }
   }
 
