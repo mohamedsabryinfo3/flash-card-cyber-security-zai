@@ -17,7 +17,7 @@
     ar: {
       button: 'استوديو الصور', title: 'استوديو صور المصطلحات', subtitle: 'ابحث عن صورة دقيقة، اعتمدها، أو ارفع رسمك الخاص.',
       localNotice: 'الصور التي تعتمدها أو ترفعها تُحفظ في Neon وتظهر على أجهزتك، وتنتقل بطاقتها تلقائيًا لأول «ترتيبي».',
-      term: 'المصطلح', chooseTerm: 'اختر مصطلحًا', query: 'وصف البحث الدلالي', search: 'بحث في Wikimedia Commons', searching: 'جارٍ البحث…',
+      term: 'المصطلح', chooseTerm: 'اختر مصطلحًا', query: 'عبارة بحث Google Images', search: 'بحث Google Images', searching: 'جارٍ البحث…',
       upload: 'رفع صورة', uploadHint: 'PNG / JPG / WebP — حتى 8 MB. سنحوّلها إلى WebP ونحسّن حجمها.',
       copyPrompt: 'نسخ وصف توليد صورة بالذكاء الاصطناعي', export: 'تصدير ملف الصور', restore: 'استعادة الصورة الافتراضية',
       results: 'نتائج الصور', noResults: 'لم نعثر على نتائج مناسبة. جرّب وصفًا أدق أو ارفع صورة بنفسك.',
@@ -30,13 +30,13 @@
       close: 'إغلاق', promptLabel: 'وصف بصري مقترح', noTerms: 'لم أتمكن من قراءة قائمة الكلمات. أغلق النافذة وأعد المحاولة.',
       uploadError: 'نوع الملف غير مدعوم أو حجمه أكبر من 8 MB. استخدم JPG أو PNG أو WebP.',
       imageMap: 'ملف النشر', publishGuide: 'بعد التنزيل: ارفع image-map.json إلى جذر المشروع، وارفع صور WebP إلى مجلد images، ثم ارفع image-studio.js وأضف سطر الربط إلى index.html.',
-      searchHint: 'نبحث عن صور تقنية مرتبطة بسياق الأمن السيبراني، وليس عن صور عامة للكلمة فقط.',
+      searchHint: 'يبحث Google Images عن المصطلح مع كلمة photo افتراضيًا، مثل Compromised photo. يمكنك كتابة عبارة بحث بديلة.',
       uploadSource: 'صورة مرفوعة بواسطتك', semantic: 'وصف المعنى', generating: 'لا يتم توليد الصور داخل الموقع؛ انسخ الوصف إلى مولّد الصور الذي تستخدمه.',
     },
     en: {
       button: 'Image Studio', title: 'Cybersecurity Image Studio', subtitle: 'Find a relevant visual, approve it, or upload your own illustration.',
       localNotice: 'Images you approve or upload are saved to Neon, shared across your devices, and moved to the top of My Order.',
-      term: 'Vocabulary term', chooseTerm: 'Select a term', query: 'Semantic search description', search: 'Search Wikimedia Commons', searching: 'Searching…',
+      term: 'Vocabulary term', chooseTerm: 'Select a term', query: 'Google Images search query', search: 'Search Google Images', searching: 'Searching…',
       upload: 'Upload image', uploadHint: 'PNG / JPG / WebP — up to 8 MB. Images are converted to optimized WebP.',
       copyPrompt: 'Copy AI illustration prompt', export: 'Export image map', restore: 'Restore default image',
       results: 'Image results', noResults: 'No suitable results found. Try a more specific description or upload your own image.',
@@ -50,7 +50,7 @@
       uploadError: 'Unsupported file type or file larger than 8 MB. Use JPG, PNG, or WebP.',
       noResults: 'No matching images found. We tried the main term and alternate search phrases. Use a shorter query or upload an image.',
       imageMap: 'Publishing file', publishGuide: 'After download: upload image-map.json to the project root, WebP images to /images, then add image-studio.js and its script tag to index.html.',
-      searchHint: 'Search prioritizes cybersecurity-relevant diagrams and illustrations rather than generic word matches.',
+      searchHint: 'Google Images searches the exact term with photo by default, e.g. Compromised photo. You can enter a different query.',
       uploadSource: 'User-uploaded image', semantic: 'Meaning description', generating: 'Image generation is not performed in this site. Copy the prompt to your preferred image generator.',
     }
   };
@@ -419,7 +419,7 @@
         // Keep attribution and licence details with every automatically fetched image.
         // The user can still replace it; this record is marked autoFetched, not manual approval.
         metadata[k] = Object.assign({}, metadata[k] || {}, {
-          source: item.sourceType || 'Wikimedia Commons', sourceUrl: item.sourceUrl || '',
+          source: item.sourceType || 'Google Images', sourceUrl: item.sourceUrl || '',
           originalUrl: item.originalUrl || item.thumb, license: item.license || '',
           licenseUrl: item.licenseUrl || '', creator: item.creator || '',
           attribution: item.attribution || '', attributionRequired: item.attributionRequired || '',
@@ -693,7 +693,7 @@
     }
   }
   function syncTerm(autoSearch = false) {
-    const query = document.getElementById('cis-query'); if (query) query.value = buildQuery(selectedTerm);
+    const query = document.getElementById('cis-query'); if (query) query.value = `"${String(selectedTerm).replace(/"/g, '')}" photo`;
     refreshCurrentPreview();
     lastResults = [];
     renderResults([]);
@@ -743,7 +743,13 @@
       const body = document.createElement('div'); body.className = 'cis-result-body';
       const title = document.createElement('div'); title.className = 'cis-result-title'; title.textContent = item.title;
       const meta = document.createElement('div'); meta.className = 'cis-result-meta';
-      meta.textContent = `${item.license || tr('license') + ': —'}${item.creator ? ' · ' + item.creator : ''}${item.matchedQuery ? ' · ' + item.matchedQuery : ''}`;
+      const metaParts = [];
+      if (item.source) metaParts.push(item.source);
+      else if (item.creator) metaParts.push(item.creator);
+      if (item.matchedQuery) metaParts.push(item.matchedQuery);
+      if (item.license) metaParts.push(`${tr('license')}: ${item.license}`);
+      else if (item.sourceType === 'Google Images') metaParts.push(lang() === 'ar' ? 'تحقق من الترخيص في صفحة المصدر' : 'Verify usage rights on source page');
+      meta.textContent = metaParts.join(' · ') || item.title;
       const actions = document.createElement('div'); actions.className = 'cis-result-actions';
       const use = document.createElement('button'); use.className = 'cis-btn primary'; use.type = 'button'; use.textContent = tr('useImage');
       use.addEventListener('click', () => approveResult(item));
@@ -760,119 +766,79 @@
     const controller = new AbortController();
     activeSearchController = controller;
     const button = document.getElementById('cis-search');
-    if (!automatic) { button.disabled = true; button.textContent = tr('searching'); }
+    if (button && !automatic) { button.disabled = true; button.textContent = tr('searching'); }
     setStatus(automatic ? tr('autoSearching') : '');
 
     const termAtStart = selectedTerm;
     const userQuery = document.getElementById('cis-query').value.trim();
-    const queries = buildSearchQueries(termAtStart, userQuery);
-    const found = new Map();
-    const failures = [];
+    // Exact term + photo is the default (e.g. "Compromised" photo).
+    // A user-entered query is sent as written, without unrelated automatic expansions.
+    const query = (userQuery || `"${String(termAtStart).replace(/"/g, '')}" photo`).replace(/\s+/g, ' ').trim().slice(0, 240);
 
     try {
-      // Wikimedia Commons first because it exposes original file and licensing metadata.
-      for (const searchPhrase of queries) {
-        if (mySearch !== searchSequence || controller.signal.aborted) return;
-        const url = new URL('https://commons.wikimedia.org/w/api.php');
-        url.search = new URLSearchParams({
-          action: 'query', generator: 'search', gsrsearch: searchPhrase,
-          gsrnamespace: '6', gsrlimit: '15', prop: 'imageinfo',
-          iiprop: 'url|mime|extmetadata', iiurlwidth: '640',
-          iiextmetadatafilter: 'ImageDescription|LicenseShortName|UsageTerms|Artist|Attribution|LicenseUrl',
-          format: 'json', origin: '*'
-        }).toString();
-        try {
-          const response = await fetch(url.toString(), { signal: controller.signal, mode: 'cors' });
-          if (!response.ok) { failures.push(`Commons ${response.status}`); continue; }
-          const data = await response.json();
-          if (data && data.error) { failures.push(data.error.info || 'Commons API error'); continue; }
-          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-          pages.forEach(page => {
-            const info = page.imageinfo && page.imageinfo[0]; if (!info) return;
-            const mime = String(info.mime || '').toLowerCase();
-            if (!/^image\/(jpeg|png|webp)$/.test(mime)) return;
-            const thumb = info.thumburl || info.url; if (!thumb || !/^https:\/\//i.test(thumb)) return;
-            const ext = info.extmetadata || {};
-            const fileTitle = String(page.title || '');
-            const fileName = fileTitle.replace(/^File:/i, '');
-            const sourceUrl = info.descriptionurl || ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(fileTitle.replace(/ /g, '_')));
-            const item = {
-              title: fileName, thumb, originalUrl: info.url || thumb, sourceUrl,
-              license: cleanHTML(ext.LicenseShortName && ext.LicenseShortName.value || ext.UsageTerms && ext.UsageTerms.value || ''),
-              licenseUrl: extractHref(ext.LicenseUrl && ext.LicenseUrl.value || ''),
-              creator: cleanHTML(ext.Artist && ext.Artist.value || ''),
-              attribution: cleanHTML(ext.Attribution && ext.Attribution.value || ''),
-              attributionRequired: cleanHTML(ext.AttributionRequired && ext.AttributionRequired.value || ''),
-              description: cleanHTML(ext.ImageDescription && ext.ImageDescription.value || ext.ObjectName && ext.ObjectName.value || ''),
-              matchedQuery: searchPhrase, sourceType: 'Wikimedia Commons'
-            };
-            const dedupeKey = item.originalUrl.toLowerCase();
-            if (!found.has(dedupeKey)) found.set(dedupeKey, item);
-          });
-          // Keep the requests sequential and stop once we have a reasonable shortlist.
-          if (found.size >= 12) break;
-        } catch (error) {
-          if (controller.signal.aborted) return;
-          failures.push(error && error.message ? error.message : 'Commons request failed');
-        }
+      const response = await fetch('/api/image-search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({ term: termAtStart, query, limit: 18 })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.error || `Image search failed (HTTP ${response.status})`);
       }
-
-      // Openverse is a second source, not an alternative UI action. It is queried
-      // automatically when Commons returns too few candidates.
-      if (found.size < 5 && mySearch === searchSequence && !controller.signal.aborted) {
-        const openverseQueries = queries.slice(0, 2);
-        for (const phrase of openverseQueries) {
-          if (mySearch !== searchSequence || controller.signal.aborted) return;
-          try {
-            const results = await searchOpenverse(phrase, controller.signal);
-            results.forEach(item => {
-              const dedupeKey = String(item.originalUrl || item.thumb).toLowerCase();
-              if (!found.has(dedupeKey)) found.set(dedupeKey, item);
-            });
-            if (found.size >= 10) break;
-          } catch (error) {
-            if (controller.signal.aborted) return;
-            failures.push(error && error.message ? error.message : 'Openverse request failed');
-          }
-        }
-      }
-
       if (mySearch !== searchSequence || termAtStart !== selectedTerm) return;
-      const items = [...found.values()].map(item => Object.assign(item, {
-        relevanceScore: relevanceForImage(item, termAtStart)
-      })).filter(item => item.relevanceScore > 0)
-        .sort((a, b) => b.relevanceScore - a.relevanceScore)
-        .slice(0, 3);
+
+      const items = (Array.isArray(payload.results) ? payload.results : []).map(item => ({
+        title: item.title || item.source || 'Google Images result',
+        thumb: item.thumb,
+        originalUrl: item.originalUrl || item.thumb,
+        sourceUrl: item.sourceUrl || item.originalUrl || item.thumb,
+        source: item.source || '',
+        license: '',
+        licenseUrl: item.licenseUrl || '',
+        creator: item.source || '',
+        description: item.description || item.title || '',
+        tags: Array.isArray(item.tags) ? item.tags : [],
+        matchedQuery: payload.query || query,
+        sourceType: 'Google Images'
+      })).filter(item => item.thumb && /^https:\/\//i.test(item.thumb));
 
       lastResults = items;
       renderResults(items);
       document.getElementById('cis-result-count').textContent = String(items.length);
 
       if (!items.length) {
-        setStatus(automatic ? tr('autoNoMatch') : `${tr('noResults')}${failures.length ? ' · ' + failures[0] : ''}`, !automatic);
+        setStatus(automatic ? tr('autoNoMatch') : tr('noResults'), !automatic);
         return;
       }
-
-      setStatus(automatic ? tr('autoNeedsReview') : (items.length + ' ' + (lang() === 'ar' ? 'اقتراحات مرتبة حسب صلتها بالمصطلح — اختر الأنسب' : 'ranked suggestions — choose the best match')));
+      const countLabel = lang() === 'ar' ? 'نتيجة من Google Images' : 'Google Images results';
+      const rightsNote = lang() === 'ar'
+        ? 'تحقق من حقوق الاستخدام من صفحة المصدر قبل إعادة النشر.'
+        : 'Check usage rights on the source page before republishing.';
+      setStatus(`${items.length} ${countLabel} · ${rightsNote}`);
     } catch (error) {
       if (mySearch !== searchSequence || controller.signal.aborted) return;
-      console.warn('[Image Studio] Search failed', error);
+      console.warn('[Image Studio] Google Images search failed', error);
       lastResults = [];
       renderResults([]);
-      const detail = error && error.name === 'AbortError' ? 'Search timed out' : (error && error.message ? error.message : 'Unknown search error');
+      document.getElementById('cis-result-count').textContent = '0';
+      const detail = error && error.name === 'AbortError'
+        ? (lang() === 'ar' ? 'انتهت مهلة البحث' : 'Search timed out')
+        : (error && error.message ? error.message : 'Unknown search error');
       setStatus(`${tr('statusError')} (${detail})`, true);
     } finally {
       if (mySearch === searchSequence) {
-        button.disabled = false;
-        button.textContent = tr('search');
+        if (button) {
+          button.disabled = false;
+          button.textContent = tr('search');
+        }
         activeSearchController = null;
       }
     }
   }
-
   async function approveResult(item, automatic = false) {
     const meta = {
-      source: item.sourceType || 'Wikimedia Commons', sourceUrl: item.sourceUrl, originalUrl: item.originalUrl,
+      source: item.sourceType || 'Google Images', sourceUrl: item.sourceUrl, originalUrl: item.originalUrl,
       license: item.license, licenseUrl: item.licenseUrl, creator: item.creator,
       attribution: item.attribution, attributionRequired: item.attributionRequired,
       title: item.title, alt: `${selectedTerm} — ${getMeaning(selectedTerm)}`,
