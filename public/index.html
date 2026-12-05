@@ -2382,7 +2382,7 @@ function buildVocabularyXlsxBlob(rows) {
     const central = [];
     u32(central, 0x02014B50); u16(central, 20); u16(central, 20); u16(central, 0x0800); u16(central, 0);
     u16(central, 0); u16(central, 0); u32(central, crc); u32(central, dataBytes.length); u32(central, dataBytes.length);
-    u16(central, nameBytes.length); u16(central, 0); u16(central, 0); u16(central, 0); u32(central, 0); u32(central, localOffset);
+    u16(central, nameBytes.length); u16(central, 0); u16(central, 0); u16(central, 0); u16(central, 0); u32(central, 0); u32(central, localOffset);
     centralParts.push(new Uint8Array(central), nameBytes);
     localOffset += local.length + nameBytes.length + dataBytes.length;
   }
