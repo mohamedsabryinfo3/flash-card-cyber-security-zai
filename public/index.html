@@ -352,6 +352,10 @@
     background:color-mix(in srgb, var(--accent2) 14%, transparent);
     border-color:var(--accent2);color:var(--accent2);font-weight:700;
   }
+  .face-mode-row{display:flex;flex-wrap:wrap;margin:-4px 0 16px}
+  .face-random-btn{padding:7px 14px;border-radius:999px;font-size:.78rem;cursor:pointer;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-family:inherit;transition:all .2s}
+  .face-random-btn:hover{border-color:var(--accent2);color:var(--text)}
+  .face-random-btn.active{background:color-mix(in srgb,var(--accent2) 14%,transparent);border-color:var(--accent2);color:var(--accent2);font-weight:700}
 
   /* ===== السحب والإفلات (الترتيب الحر) ===== */
   body.manual-mode .card{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
@@ -672,6 +676,10 @@
     <button type="button" class="sort-btn" id="reorderBtn" data-i18n="reorderBtn" data-i18n-title="reorderTitle"></button>
   </div>
 
+  <div class="face-mode-row">
+    <button type="button" class="face-random-btn" id="faceRandomBtn" data-i18n="faceRandomEnable" data-i18n-title="faceRandomTitle" aria-pressed="false"></button>
+  </div>
+
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
   <div class="empty hidden" id="empty"></div>
@@ -806,12 +814,12 @@ let DEFAULT_WORDS = [
 const I18N = {
   ar: {
     dir: "rtl", htmlLang: "ar",
-    subtitle: "بطاقات تفاعلية لتعلّم مصطلحات الأمن السيبراني — بطاقات تفاعلية لتثبيت المصطلحات، والضغط يكشف الترجمة، مع أوضاع ترتيب متعددة",
+    subtitle: "\u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u062a\u0641\u062a\u062d \u0627\u0641\u062a\u0631\u0627\u0636\u064a\u064b\u0627 \u0628\u0627\u0644\u0648\u062c\u0647 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u062a\u0641\u0639\u064a\u0644 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0627\u0644\u0648\u062c\u0647 \u0645\u0646 \u0632\u0631 \u0645\u0633\u062a\u0642\u0644",
     searchPh: "ابحث بالإنجليزية أو العربية...",
-    add: "➕ إضافة كلمة", export: "📤 تصدير", import: "📥 استيراد",
+    add: "➕ إضافة كلمة", export: "\u{1F4CA} Excel", import: "📥 استيراد",
     del: "✏️ حذف", delEnd: "✅ إنهاء الحذف", reset: "♻️ استعادة",
     langBtn: "English", langTitle: "Switch to English",
-    addTitle: "إضافة كلمة جديدة", exportTitle: "حفظ كل الكلمات في ملف JSON",
+    addTitle: "إضافة كلمة جديدة", exportTitle: "\u062a\u0635\u062f\u064a\u0631 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u0648\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0641\u0642\u0637 \u0625\u0644\u0649 \u0645\u0644\u0641 Excel",
     importTitle: "استيراد كلمات من ملف JSON", delTitleBtn: "إظهار زر الحذف على البطاقات",
     resetTitle: "حذف الإضافات واستعادة الكلمات الافتراضية",
     themeBtn: "الشكل والألوان", themeTitle: "🎨 اختر شكل الموقع",
@@ -848,7 +856,7 @@ const I18N = {
     deletedTpl: "🗑️ حُذفت: {en}",
     confirmDelTpl: 'حذف الكلمة "{en}"؟',
     confirmReset: "حذف كل إضافاتك واستعادة الكلمات الافتراضية؟",
-    exportTpl: "📤 تم تصدير {n} كلمة إلى cyber-words.json",
+    exportTpl: "\u{1F4CA} \u062a\u0645 \u062a\u0635\u062f\u064a\u0631 {n} \u0643\u0644\u0645\u0629 \u0625\u0644\u0649 Excel (\u0639\u0645\u0648\u062f\u0627\u0646 \u0641\u0642\u0637: English \u0648Arabic)",
     importedTpl: "📥 تم استيراد {n} كلمة جديدة",
     noNew: "لا توجد كلمات جديدة في الملف",
     badFile: "⚠️ ملف غير صالح — المتوقع ملف JSON فيه en و ar",
@@ -861,6 +869,12 @@ const I18N = {
     sortAlphaTitle: "ترتيب البطاقات أبجديًا (A–Z)",
     sortAddedTitle: "الترتيب حسب الإضافة (إضافاتك في الأول ثم الافتراضية)",
     sortManualTitle: "ترتيبي: يعرض ترتيبك المحفوظ — عدّله من زر (تعديل الترتيب)",
+    faceRandomEnable: "\u{1F3B2} \u062a\u0641\u0639\u064a\u0644 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0648\u062c\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a",
+    faceRandomDisable: "\u{1F3B2} \u0625\u064a\u0642\u0627\u0641 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0627\u0644\u0648\u062c\u0647",
+    faceRandomTitle: "\u062a\u0641\u0639\u064a\u0644 \u0641\u062a\u062d \u0628\u0639\u0636 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0648\u0628\u0639\u0636\u0647\u0627 \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629",
+    faceRandomDisableTitle: "\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0648\u0627\u0644\u0639\u0648\u062f\u0629 \u0644\u0641\u062a\u062d \u0643\u0644 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629",
+    faceRandomStarted: "\u062a\u0645 \u062a\u0641\u0639\u064a\u0644 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0648\u062c\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a",
+    faceRandomStopped: "\u0639\u0627\u062f\u062a \u0643\u0644 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0644\u0644\u0648\u062c\u0647 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a",
     reorderBtn: "↕️ تعديل الترتيب", reorderEnd: "✅ إنهاء الترتيب", reorderTitle: "اسحب البطاقات لتعديل الترتيب — ثم اضغط إنهاء",
     manualOn: "✋ اسحب أي بطاقة إلى مكانها الجديد — ثم اضغط (إنهاء الترتيب)",
     orderSaved: "✅ تم حفظ ترتيبك وعرضه في (ترتيبي)",
@@ -877,7 +891,7 @@ const I18N = {
     tipsTitle: "💡 التعليمات والملاحظات", tipsOk: "👍 تمام",
     footerLine: "🛡️ موقع تعليمي مفتوح المصدر — تخزين مركزي سحابي ☁️ — اضغط أيقونة 💡 للتعليمات والملاحظات",
     tips: [
-      "🃏 البطاقات تفتح عشوائيًا عند الدخول: بعضها بالكلمة الإنجليزية وبعضها بالمعنى العربي (لضمان حفظ وتثبيت المعلومة في الاتجاهين) — اضغط على البطاقة لتقلبها وتشوف الترجمة، وزر 🔊 ينطق الكلمة بالإنجليزية. ترتيب البطاقات عشوائي ويتجدد مع كل فتح أو تحديث للصفحة، وكلماتك المضافة تظهر دائمًا في أول القائمة.",
+      "\u{1F0CF} \u062a\u0641\u062a\u062d \u062c\u0645\u064a\u0639 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0641\u062a\u0631\u0627\u0636\u064a\u064b\u0627 \u0628\u0627\u0644\u0648\u062c\u0647 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a. \u0644\u062a\u0641\u0639\u064a\u0644 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0627\u0644\u0648\u062c\u0647 \u0627\u0636\u063a\u0637 \u0632\u0631 (\u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0648\u062c\u0647 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a). \u0627\u0644\u0636\u063a\u0637 \u0639\u0644\u0649 \u0623\u064a \u0628\u0637\u0627\u0642\u0629 \u064a\u0642\u0644\u0628\u0647\u0627 \u0644\u0644\u0648\u062c\u0647 \u0627\u0644\u0622\u062e\u0631، \u0648\u0632\u0631 \u{1F50A} \u064a\u0646\u0637\u0642 \u0627\u0644\u0643\u0644\u0645\u0629. \u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0645\u0633\u062a\u0642\u0644 \u0639\u0646 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0627\u0644\u0648\u062c\u0647.",
       "🔊 اضغط زر 🔊 على البطاقة لسماع نطق الكلمة بالإنجليزية — والضغط على البطاقة نفسها يقلبها للترجمة.",
       "🎨 اضغط أيقونة 🎨 بالأعلى لاختيار تصميم الموقع: الاختيار من 14 ثيمًا احترافيًا داكنًا وفاتحًا — واختيارك يُحفظ.",
       "🏷️ كل تصنيف له لون مميز على البطاقات لتفرّق بين الكلمات بنظرة واحدة.",
@@ -886,18 +900,18 @@ const I18N = {
       "↕️ زر (تعديل الترتيب): يدخل وضع السحب — اسحب أي بطاقة لمكانها ثم اضغط (إنهاء الترتيب) فيُحفظ ترتيبك في (ترتيبي) ويخرج من وضع السحب تلقائيًا. وزر (ترتيبي) يعرض ترتيبك المحفوظ في أي وقت.",
       "✏️ زر ✎ على البطاقة يفتح نافذة تعديل الكلمة (الإنجليزية والعربية والتصنيف) — لتصحيح أي كلمة مكتوبة خطأ، والتعديل يُحفظ تلقائيًا.",
       "🔎 بحث فوري بالعربية والإنجليزية + فلترة بالتصنيفات من أزرار أعلى البطاقات.",
-      "📤📥 لنقل كلماتك إلى جهاز أو متصفح آخر: صدّرها في ملف JSON ثم استوردها هناك.",
+      "\u{1F4CA} \u0632\u0631 \u062a\u0635\u062f\u064a\u0631 Excel \u064a\u0646\u0634\u0626 \u0645\u0644\u0641\u064b\u0627 \u0628\u0639\u0645\u0648\u062f\u064a\u0646 \u0641\u0642\u0637: \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u0648\u062a\u0631\u062c\u0645\u062a\u0647\u0627 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
       "🗄️ الكلمات والإضافات والتعديلات والحذف تُحمّل من قاعدة Neon عند فتح الموقع، وتُحفظ هناك مباشرةً؛ كاش المتصفح ليس مصدر البيانات."
     ]
   },
   en: {
     dir: "ltr", htmlLang: "en",
-    subtitle: "Interactive flashcards for learning cybersecurity terms — each card has two faces: a random front (English or Arabic) that flips on click",
+    subtitle: "Interactive cybersecurity flashcards. All cards open with English on the front by default; optionally randomize card faces with the separate control.",
     searchPh: "Search in English or Arabic...",
-    add: "➕ Add Word", export: "📤 Export", import: "📥 Import",
+    add: "➕ Add Word", export: "\u{1F4CA} Export Excel", import: "📥 Import",
     del: "✏️ Delete", delEnd: "✅ Done", reset: "♻️ Reset",
     langBtn: "عربي", langTitle: "التبديل إلى العربية",
-    addTitle: "Add a new word", exportTitle: "Save all words to a JSON file",
+    addTitle: "Add a new word", exportTitle: "Export only English and Arabic words to an Excel workbook",
     importTitle: "Import words from a JSON file", delTitleBtn: "Show the delete button on cards",
     resetTitle: "Remove additions and restore the default words",
     themeBtn: "Theme & colors", themeTitle: "🎨 Pick a theme",
@@ -934,7 +948,7 @@ const I18N = {
     deletedTpl: "🗑️ Deleted: {en}",
     confirmDelTpl: 'Delete the word "{en}"?',
     confirmReset: "Remove all your additions and restore the default words?",
-    exportTpl: "📤 Exported {n} words to cyber-words.json",
+    exportTpl: "\u{1F4CA} Exported {n} words to Excel (English and Arabic columns only)",
     importedTpl: "📥 Imported {n} new words",
     noNew: "No new words found in the file",
     badFile: "⚠️ Invalid file — expected JSON with en and ar",
@@ -947,6 +961,12 @@ const I18N = {
     sortAlphaTitle: "Sort the cards alphabetically (A–Z)",
     sortAddedTitle: "Order by addition (your words first, then defaults)",
     sortManualTitle: "My order: shows your saved order — edit it with (Reorder)",
+    faceRandomEnable: "\u{1F3B2} Randomize card faces",
+    faceRandomDisable: "\u{1F3B2} Stop face randomization",
+    faceRandomTitle: "Open some cards in English and others in Arabic",
+    faceRandomDisableTitle: "Turn off random faces and return all cards to English",
+    faceRandomStarted: "Random card faces enabled",
+    faceRandomStopped: "All cards now open with English on the front",
     reorderBtn: "↕️ Reorder", reorderEnd: "✅ Finish reordering", reorderTitle: "Drag the cards to rearrange them — then press Finish",
     manualOn: "✋ Drag any card to its new place — then press (Finish reordering)",
     orderSaved: "✅ Your order has been saved and shown in (My order)",
@@ -963,7 +983,7 @@ const I18N = {
     tipsTitle: "💡 Instructions & Tips", tipsOk: "👍 Got it",
     footerLine: "🛡️ Open-source learning site — central cloud storage ☁️ — press 💡 below for instructions and tips",
     tips: [
-      "🃏 Cards open randomly: some show the English term first and some show the Arabic meaning (to build and lock in memory in both directions) — click a card to flip it and see the translation, and the 🔊 button pronounces the English word. The card order is shuffled on every page load, and your own added words always appear at the top of the list.",
+      "\u{1F0CF} All cards open with English on the front by default. Use the separate Randomize card faces button to open a mix of English and Arabic fronts. Click a card to flip it; the speaker button pronounces the English term. Card order is controlled independently.",
       "🔊 Press the 🔊 button on a card to hear the English pronunciation — clicking the card itself flips it to the translation.",
       "🎨 Press the 🎨 icon above to pick the site design: Day Light, Cyber Dark, Matrix, Ocean, or Warm Sunset — your choice is saved.",
       "🏷️ Each category has its own distinct card color so you can tell the words apart at a glance.",
@@ -972,7 +992,7 @@ const I18N = {
       "↕️ (Reorder) enters drag mode — drag any card to its place then press (Finish reordering): your order is saved in (My order) and drag mode exits automatically. (My order) shows your saved order anytime.",
       "✏️ The ✎ button on a card opens the edit window (English, Arabic and category) — fix any mistyped word; changes save automatically.",
       "🔎 Instant search in Arabic and English + category filter buttons above the cards.",
-      "📤📥 To move your words to another device or browser: export them as a JSON file, then import it there.",
+      "\u{1F4CA} Export your vocabulary to an Excel workbook containing only two columns: English and Arabic. The JSON import option remains available separately.",
       "🗄️ Words, additions, edits and deletions are loaded from Neon when the site opens and saved there directly; browser storage is not the source of truth."
     ]
   }
@@ -1672,8 +1692,10 @@ function filtered() {
    2) وجه البداية: قرعة 50/50 لكل بطاقة — مرة تفتح بالكلمة الإنجليزية ومرة بالمعنى العربي
       (لضمان حفظ وتثبيت المعلومة في الاتجاهين) — القرعة ثابتة لكل بطاقة خلال الجلسة
       (البحث والفلترة والسحب ما تقلبهاش) وتتجدد مع كل فتح أو تحديث للصفحة */
+let faceRandomMode = false;
 const faceRoll = new Map();
 const arOnTop = k => {
+  if (!faceRandomMode) return false; // Default: every card opens with English on the front.
   if (!faceRoll.has(k)) faceRoll.set(k, Math.random() < 0.5);
   return faceRoll.get(k);
 };
@@ -1764,6 +1786,21 @@ function makeCard(w) {
   return card;
 }
 
+function updateFaceRandomUI() {
+  const button = document.getElementById("faceRandomBtn");
+  if (!button) return;
+  button.textContent = t(faceRandomMode ? "faceRandomDisable" : "faceRandomEnable");
+  button.title = t(faceRandomMode ? "faceRandomDisableTitle" : "faceRandomTitle");
+  button.classList.toggle("active", faceRandomMode);
+  button.setAttribute("aria-pressed", faceRandomMode ? "true" : "false");
+}
+document.getElementById("faceRandomBtn").addEventListener("click", () => {
+  faceRandomMode = !faceRandomMode;
+  faceRoll.clear();
+  render();
+  toast(t(faceRandomMode ? "faceRandomStarted" : "faceRandomStopped"));
+});
+
 function render() {
   const list = applyOrder(filtered());
   lastRendered = list.map(w => key(w.en)); // الترتيب المعروض فعليًا — أساس حفظ الترتيب اليدوي عند السحب
@@ -1775,6 +1812,7 @@ function render() {
   document.getElementById("statCats").textContent = new Set(words.map(w => w.cat)).size;
   renderChips();
   updateSortUI();
+  updateFaceRandomUI();
 }
 
 /* ================= التصنيفات ================= */
@@ -2287,14 +2325,91 @@ document.getElementById("resetBtn").addEventListener("click", async () => {
 });
 
 /* ================= تصدير / استيراد ================= */
+function buildVocabularyXlsxBlob(rows) {
+  const escapeXml = value => String(value == null ? "" : value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const allRows = [["English", "Arabic"], ...rows.map(row => [row.en || "", row.ar || ""])];
+  const colLetter = index => index === 0 ? "A" : "B";
+  const sheetRows = allRows.map((row, rowIndex) => {
+    const cells = row.map((value, colIndex) => {
+      const ref = colLetter(colIndex) + (rowIndex + 1);
+      return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
+    }).join("");
+    return `<row r="${rowIndex + 1}">${cells}</row>`;
+  }).join("");
+  const lastRow = allRows.length;
+  const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<sheetFormatPr defaultRowHeight="20"/><cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/></cols>` +
+    `<sheetData>${sheetRows}</sheetData><autoFilter ref="A1:B${lastRow}"/></worksheet>`;
+  const files = [
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Cyber Words" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+    { name: "xl/worksheets/sheet1.xml", data: worksheetXml }
+  ];
+  const encoder = new TextEncoder();
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let bit = 0; bit < 8; bit += 1) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[n] = c >>> 0;
+  }
+  const crc32 = bytes => {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  };
+  const u16 = (target, value) => { target.push(value & 0xFF, (value >>> 8) & 0xFF); };
+  const u32 = (target, value) => { target.push(value & 0xFF, (value >>> 8) & 0xFF, (value >>> 16) & 0xFF, (value >>> 24) & 0xFF); };
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+  for (const file of files) {
+    const nameBytes = encoder.encode(file.name);
+    const dataBytes = encoder.encode(file.data);
+    const crc = crc32(dataBytes);
+    const local = [];
+    u32(local, 0x04034B50); u16(local, 20); u16(local, 0x0800); u16(local, 0);
+    u16(local, 0); u16(local, 0); u32(local, crc); u32(local, dataBytes.length); u32(local, dataBytes.length);
+    u16(local, nameBytes.length); u16(local, 0);
+    localParts.push(new Uint8Array(local), nameBytes, dataBytes);
+
+    const central = [];
+    u32(central, 0x02014B50); u16(central, 20); u16(central, 20); u16(central, 0x0800); u16(central, 0);
+    u16(central, 0); u16(central, 0); u32(central, crc); u32(central, dataBytes.length); u32(central, dataBytes.length);
+    u16(central, nameBytes.length); u16(central, 0); u16(central, 0); u16(central, 0); u32(central, 0); u32(central, localOffset);
+    centralParts.push(new Uint8Array(central), nameBytes);
+    localOffset += local.length + nameBytes.length + dataBytes.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = [];
+  u32(end, 0x06054B50); u16(end, 0); u16(end, 0); u16(end, files.length); u16(end, files.length);
+  u32(end, centralSize); u32(end, localOffset); u16(end, 0);
+  return new Blob([...localParts, ...centralParts, new Uint8Array(end)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+}
+
 document.getElementById("exportBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "cyber-words.json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast(tpl("exportTpl", { n: words.length }));
+  const rows = (Array.isArray(words) ? words : []).map(word => ({
+    en: String(word.en || "").trim(),
+    ar: String(word.ar || "").trim()
+  })).filter(word => word.en || word.ar);
+  const blob = buildVocabularyXlsxBlob(rows);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "cybersecurity-vocabulary.xlsx";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast(tpl("exportTpl", { n: rows.length }));
 });
 
 const fileInput = document.getElementById("importFile");
