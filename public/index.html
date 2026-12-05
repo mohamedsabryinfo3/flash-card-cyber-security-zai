@@ -412,9 +412,10 @@
   /* منطقة الصورة الكبيرة: تتمدد لتملأ البطاقة كلها ما عدا لوحة الكلمة، وتشتغل كتكبير خفيف عند المرور */
   /* زر تكبير الصورة داخل بطاقة المصطلح */
   .word-img-zoom{
-    position:absolute;top:10px;inset-inline-end:10px;z-index:4;
-    width:38px;height:38px;border:1px solid rgba(255,255,255,.42);
-    border-radius:11px;background:rgba(5,12,26,.78);color:#fff;
+    /* أسفل زر القلم مباشرة وعلى نفس الجانب */
+    position:absolute;top:46px;inset-inline-start:8px;inset-inline-end:auto;z-index:4;
+    width:30px;height:30px;border:1px solid rgba(255,255,255,.42);
+    border-radius:9px;background:rgba(5,12,26,.82);color:#fff;
     display:grid;place-items:center;cursor:pointer;
     opacity:0;transform:translateY(-4px);
     transition:opacity .18s,transform .18s,background .18s;
@@ -423,7 +424,7 @@
   .word-img-box:hover .word-img-zoom,
   .word-img-zoom:focus-visible{opacity:1;transform:translateY(0)}
   .word-img-zoom:hover{background:rgba(14,116,144,.96)}
-  .word-img-box .word-img-zoom svg{width:20px;height:20px;display:block}
+  .word-img-box .word-img-zoom svg{width:16px;height:16px;display:block}
   @media (hover:none){.word-img-zoom{opacity:1;transform:none}}
   /* عارض الصورة في منتصف الشاشة */
   .image-lightbox{
