@@ -410,6 +410,50 @@
   .card:hover .face{border-color:var(--cat)}
   .face.back{transform:rotateY(180deg)}
   /* منطقة الصورة الكبيرة: تتمدد لتملأ البطاقة كلها ما عدا لوحة الكلمة، وتشتغل كتكبير خفيف عند المرور */
+  /* زر تكبير الصورة داخل بطاقة المصطلح */
+  .word-img-zoom{
+    position:absolute;top:10px;inset-inline-end:10px;z-index:4;
+    width:38px;height:38px;border:1px solid rgba(255,255,255,.42);
+    border-radius:11px;background:rgba(5,12,26,.78);color:#fff;
+    display:grid;place-items:center;cursor:pointer;
+    opacity:0;transform:translateY(-4px);
+    transition:opacity .18s,transform .18s,background .18s;
+    box-shadow:0 5px 18px rgba(0,0,0,.28);
+  }
+  .word-img-box:hover .word-img-zoom,
+  .word-img-zoom:focus-visible{opacity:1;transform:translateY(0)}
+  .word-img-zoom:hover{background:rgba(14,116,144,.96)}
+  .word-img-box .word-img-zoom svg{width:20px;height:20px;display:block}
+  @media (hover:none){.word-img-zoom{opacity:1;transform:none}}
+  /* عارض الصورة في منتصف الشاشة */
+  .image-lightbox{
+    position:fixed;inset:0;z-index:20000;display:none;
+    align-items:center;justify-content:center;padding:24px;
+    background:rgba(2,6,18,.88);backdrop-filter:blur(8px);
+  }
+  .image-lightbox.open{display:flex}
+  .image-lightbox-panel{
+    position:relative;display:flex;flex-direction:column;align-items:center;
+    gap:12px;max-width:96vw;max-height:94vh;
+  }
+  .image-lightbox-image{
+    display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;
+    object-fit:contain;border-radius:14px;
+    box-shadow:0 24px 80px rgba(0,0,0,.55);
+    background:rgba(255,255,255,.04);
+  }
+  .image-lightbox-close{
+    position:absolute;top:-15px;inset-inline-end:-15px;z-index:2;
+    width:42px;height:42px;border:1px solid rgba(255,255,255,.5);
+    border-radius:50%;background:#111b30;color:#fff;font-size:28px;
+    line-height:1;display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .image-lightbox-caption{
+    max-width:90vw;color:#fff;font-size:15px;font-weight:700;
+    text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.65);
+  }
+  html.image-lightbox-open,body.image-lightbox-open{overflow:hidden}
   .word-img-box{
     flex:1;min-height:0;position:relative;overflow:hidden;
     display:flex;align-items:center;justify-content:center;
@@ -828,6 +872,7 @@ const I18N = {
     tipsBtnTitle: "التعليمات والملاحظات",
     statsWords: "الكلمات", statsCats: "التصنيفات", all: "الكل",
     speakTitle: "انطق الكلمة", delTitle: "حذف الكلمة", speakAria: "انطق ",
+    imageZoomTitle: "تكبير الصورة", imagePreviewTitle: "معاينة الصورة", imagePreviewClose: "إغلاق الصورة",
     empty: "😕 لا توجد نتائج مطابقة — جرّب كلمة أخرى أو أضف كلمة جديدة.",
     modalTitle: "➕ إضافة كلمة جديدة",
     modalSub: "ستُضاف في بداية القائمة وتُحفظ مركزيًا في Neon.",
@@ -920,6 +965,7 @@ const I18N = {
     tipsBtnTitle: "Instructions & tips",
     statsWords: "Words", statsCats: "Categories", all: "All",
     speakTitle: "Pronounce the word", delTitle: "Delete the word", speakAria: "Pronounce ",
+    imageZoomTitle: "Enlarge image", imagePreviewTitle: "Image preview", imagePreviewClose: "Close image",
     empty: "😕 No matching results — try another word or add a new one.",
     modalTitle: "➕ Add New Word",
     modalSub: "It will appear at the top and save centrally in Neon.",
@@ -1567,7 +1613,8 @@ function applyWordImgToCards(k, url) {
   document.querySelectorAll('.card[data-k="' + CSS.escape(k) + '"] .word-img-box').forEach(b => {
     b.classList.remove("fetching"); // وصلت الصورة — يُرفع مؤشر البحث
     b.innerHTML = '<img src="' + url + '" alt="" loading="lazy"' +
-      ' onerror="this.closest(\'.word-img-box\').innerHTML=b.dataset.fallback||\'\'; this.remove();">';
+      ' onerror="this.closest(\'.word-img-box\').innerHTML=this.closest(\'.word-img-box\').dataset.fallback||\'\'; this.remove();">';
+    addImageZoomButton(b);
   });
 }
 
@@ -1702,6 +1749,89 @@ const arOnTop = k => {
 
 /* بنية البطاقة ثابتة: الوش الكلمة الإنجليزية والضهر الترجمة العربية،
    والقرعة تحدد فقط هل تفتح البطاقة على وشها الإنجليزي أم مقلوبة على العربي */
+/* نافذة معاينة الصور — تُنشأ مرة واحدة وتُستخدم مع كل البطاقات */
+const imageLightbox = document.createElement("div");
+imageLightbox.className = "image-lightbox";
+imageLightbox.setAttribute("role", "dialog");
+imageLightbox.setAttribute("aria-modal", "true");
+imageLightbox.setAttribute("aria-hidden", "true");
+
+const imageLightboxPanel = document.createElement("div");
+imageLightboxPanel.className = "image-lightbox-panel";
+
+const imageLightboxClose = document.createElement("button");
+imageLightboxClose.type = "button";
+imageLightboxClose.className = "image-lightbox-close";
+imageLightboxClose.textContent = "×";
+
+const imageLightboxImage = document.createElement("img");
+imageLightboxImage.className = "image-lightbox-image";
+imageLightboxImage.alt = "";
+
+const imageLightboxCaption = document.createElement("div");
+imageLightboxCaption.className = "image-lightbox-caption";
+
+imageLightboxPanel.append(imageLightboxClose, imageLightboxImage, imageLightboxCaption);
+imageLightbox.append(imageLightboxPanel);
+document.body.append(imageLightbox);
+
+let lastImageZoomTrigger = null;
+
+function closeImageLightbox() {
+  if (!imageLightbox.classList.contains("open")) return;
+  imageLightbox.classList.remove("open");
+  imageLightbox.setAttribute("aria-hidden", "true");
+  document.documentElement.classList.remove("image-lightbox-open");
+  document.body.classList.remove("image-lightbox-open");
+  imageLightboxImage.removeAttribute("src");
+  imageLightboxImage.alt = "";
+  imageLightboxCaption.textContent = "";
+  const trigger = lastImageZoomTrigger;
+  lastImageZoomTrigger = null;
+  if (trigger && trigger.isConnected) trigger.focus();
+}
+
+function openImageLightbox(src, label, trigger) {
+  if (!src) return;
+  lastImageZoomTrigger = trigger || null;
+  imageLightboxImage.src = src;
+  imageLightboxImage.alt = label || t("imagePreviewTitle");
+  imageLightboxCaption.textContent = label || "";
+  imageLightbox.setAttribute("aria-label", t("imagePreviewTitle"));
+  imageLightboxClose.title = t("imagePreviewClose");
+  imageLightboxClose.setAttribute("aria-label", t("imagePreviewClose"));
+  imageLightbox.setAttribute("aria-hidden", "false");
+  imageLightbox.classList.add("open");
+  document.documentElement.classList.add("image-lightbox-open");
+  document.body.classList.add("image-lightbox-open");
+  imageLightboxClose.focus();
+}
+
+imageLightboxClose.addEventListener("click", closeImageLightbox);
+imageLightbox.addEventListener("click", e => {
+  if (e.target === imageLightbox) closeImageLightbox();
+});
+imageLightboxPanel.addEventListener("click", e => e.stopPropagation());
+
+function addImageZoomButton(box) {
+  if (!box || !box.querySelector("img") || box.querySelector(".word-img-zoom")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "word-img-zoom";
+  button.title = t("imageZoomTitle");
+  button.setAttribute("aria-label", t("imageZoomTitle"));
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7.5v6.6M7.5 10.8h6.6"/></svg>';
+  button.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const img = box.querySelector("img");
+    if (img && img.src) openImageLightbox(img.currentSrc || img.src, box.dataset.wordLabel || "", button);
+  });
+  button.addEventListener("keydown", e => e.stopPropagation());
+  button.addEventListener("keyup", e => e.stopPropagation());
+  box.append(button);
+}
+
 function makeCard(w) {
   const isDefault = typeof w.d === "boolean"
     ? w.d
@@ -1730,13 +1860,14 @@ function makeCard(w) {
   const mkImgBox = () => {
     const box = document.createElement("div");
     box.className = "word-img-box";
-    box.setAttribute("aria-hidden", "true");
     box.dataset.fallback = fallbackSVG;
+    box.dataset.wordLabel = w.en;
     const img = wordImage(k);
     box.innerHTML = img
       ? '<img src="' + img + '" alt="" loading="lazy"' +
         ' onerror="this.closest(\'.word-img-box\').innerHTML=this.closest(\'.word-img-box\').dataset.fallback; this.remove();">'
       : fallbackSVG;
+    if (img) addImageZoomButton(box);
     // ☁️ لا صورة محلية؟ جرب التخزين المركزي (صورة اختارها المستخدم من أي جهاز)
     if (!img && CLOUD_IMG_KEYS.has(k)) cloudImage(k);
     return box;
@@ -2286,7 +2417,7 @@ document.getElementById("closeTips").addEventListener("click", () => tipsOverlay
 document.getElementById("tipsOk").addEventListener("click", () => tipsOverlay.classList.add("hidden"));
 tipsOverlay.addEventListener("click", e => { if (e.target === tipsOverlay) tipsOverlay.classList.add("hidden"); });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeModal(); tipsOverlay.classList.add("hidden"); themeOverlay.classList.add("hidden"); }
+  if (e.key === "Escape") { closeImageLightbox(); closeModal(); tipsOverlay.classList.add("hidden"); themeOverlay.classList.add("hidden"); }
 });
 
 /* ================= بحث / أوضاع ================= */
