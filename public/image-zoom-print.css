@@ -1,0 +1,52 @@
+/* Image lightbox zoom toolbar */
+.img-lightbox-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.img-lightbox-tool{min-width:42px;height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:#14233c;color:#fff;font:700 14px 'Cairo','Segoe UI',sans-serif;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.25)}
+.img-lightbox-tool:hover{background:#0e7490;border-color:#67e8f9}
+.img-lightbox-tool.print{background:linear-gradient(135deg,#0e7490,#2563eb)}
+.image-lightbox-image{transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab}
+.image-lightbox-image.is-panning{cursor:grabbing}
+
+/* Print preview */
+.ipp-overlay{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,18,.88);backdrop-filter:blur(8px);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;color:#172033}
+.ipp-overlay.open{display:flex}
+.ipp-panel{width:min(1180px,98vw);max-height:94vh;overflow:auto;background:#eef3f8;border:1px solid #cbd5e1;border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.45);padding:18px;display:flex;flex-direction:column;gap:14px}
+.ipp-header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#0f172a}
+.ipp-header h2{font-size:1.12rem;font-weight:900}
+.ipp-header p{font-size:.78rem;color:#64748b;margin-top:2px}
+.ipp-close{border:0;border-radius:10px;width:38px;height:38px;background:#dbe4ee;color:#0f172a;font-size:22px;cursor:pointer}
+.ipp-layout{display:grid;grid-template-columns:minmax(230px,285px) minmax(0,1fr);gap:16px;align-items:start}
+.ipp-controls{background:#fff;border:1px solid #d8e0e9;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ipp-control{display:flex;flex-direction:column;gap:5px}
+.ipp-control label{font-size:.8rem;font-weight:800;color:#334155;display:flex;justify-content:space-between;gap:8px}
+.ipp-control select,.ipp-control input[type=range]{width:100%}
+.ipp-control select{padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font:inherit}
+.ipp-control input[type=range]{accent-color:#0e7490}
+.ipp-control output{font-size:.74rem;color:#0e7490;font-weight:800}
+.ipp-hint{font-size:.7rem;line-height:1.7;color:#64748b;background:#f1f5f9;border-radius:9px;padding:9px}
+.ipp-preview-stage{min-height:480px;max-height:70vh;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:12px;background:linear-gradient(45deg,#dbe4ee 25%,transparent 25%),linear-gradient(-45deg,#dbe4ee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dbe4ee 75%),linear-gradient(-45deg,transparent 75%,#dbe4ee 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.ipp-sheet{--ipp-image-width:90%;--ipp-text-size:20px;--ipp-margin:10mm;width:min(100%,680px);min-height:560px;aspect-ratio:210/297;background:#fff;color:#111827;box-shadow:0 8px 26px rgba(15,23,42,.2);padding:var(--ipp-margin);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden}
+.ipp-sheet.a5{width:min(100%,520px);aspect-ratio:148/210;min-height:0}
+.ipp-sheet.landscape{aspect-ratio:297/210;min-height:0}
+.ipp-sheet.a5.landscape{aspect-ratio:210/148}
+.ipp-sheet img{display:block;width:var(--ipp-image-width);max-width:100%;max-height:66vh;height:auto;object-fit:contain}
+.ipp-sheet .ipp-term{direction:ltr;text-align:center;font-family:Arial,sans-serif;font-weight:800;font-size:calc(var(--ipp-text-size) * .82);color:#334155;overflow-wrap:anywhere}
+.ipp-sheet .ipp-translation{direction:rtl;text-align:center;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-weight:800;font-size:var(--ipp-text-size);line-height:1.7;color:#111827;overflow-wrap:anywhere}
+.ipp-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.ipp-action{border:1px solid #cbd5e1;border-radius:10px;padding:9px 17px;background:#fff;color:#1e293b;font:800 .82rem 'Cairo','Segoe UI',sans-serif;cursor:pointer}
+.ipp-action.primary{background:linear-gradient(135deg,#0e7490,#2563eb);border-color:#2563eb;color:#fff}
+@media(max-width:760px){.ipp-layout{grid-template-columns:1fr}.ipp-preview-stage{min-height:360px;max-height:52vh}.ipp-sheet{min-height:450px}.ipp-panel{padding:12px}}
+@media print{
+  @page{margin:8mm}
+  html,body{width:100%!important;height:auto!important;background:#fff!important;margin:0!important;padding:0!important}
+  body.ipp-printing *{visibility:hidden!important}
+  body.ipp-printing #imagePrintPreview,body.ipp-printing #imagePrintPreview *{visibility:visible!important}
+  body.ipp-printing #imagePrintPreview{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:auto!important;padding:0!important;margin:0!important;background:#fff!important;backdrop-filter:none!important}
+  body.ipp-printing .ipp-panel{width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;gap:0!important}
+  body.ipp-printing .ipp-header,body.ipp-printing .ipp-controls,body.ipp-printing .ipp-actions{display:none!important}
+  body.ipp-printing .ipp-layout{display:block!important}
+  body.ipp-printing .ipp-preview-stage{display:block!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important}
+  body.ipp-printing .ipp-sheet{width:100%!important;max-width:none!important;min-height:0!important;aspect-ratio:auto!important;overflow:visible!important;padding:var(--ipp-margin)!important;margin:0 auto!important;box-shadow:none!important;border:0!important;break-inside:avoid;page-break-inside:avoid}
+  body.ipp-printing .ipp-sheet img{width:var(--ipp-image-width)!important;max-width:100%!important;max-height:72vh!important;object-fit:contain!important}
+  body.ipp-printing .ipp-sheet .ipp-translation{color:#000!important}
+  body.ipp-printing .ipp-sheet .ipp-term{color:#333!important}
+}
