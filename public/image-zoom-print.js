@@ -33,7 +33,7 @@
     button.type = 'button';
     button.id = 'printAllWordsBtn';
     button.className = 'btn catalog-print-launch';
-    button.textContent = '🖨️ طباعة كل الكلمات والصور';
+    button.textContent = 'print';
     button.title = 'معاينة وطباعة جميع كلمات الموقع وصورها وترجماتها';
     const exportButton = document.getElementById('exportBtn');
     if (exportButton && exportButton.parentElement === controls) exportButton.insertAdjacentElement('afterend', button);
