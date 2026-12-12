@@ -43,7 +43,7 @@
 
   const toolbar = document.createElement('div');
   toolbar.className = 'img-lightbox-toolbar';
-  toolbar.setAttribute('aria-label', 'Ø£Ø¯ÙˆØ§Øª ØªÙƒØ¨ÙŠØ± ÙˆØ·Ø¨Ø§Ø¹Ø© Ø§Ù„ØµÙˆØ±Ø©');
+  toolbar.setAttribute('aria-label', 'أدوات الصورة');
 
   function addTool(label, title, className, callback) {
     const button = document.createElement('button');
@@ -62,9 +62,9 @@
     return button;
   }
 
-  addTool('âˆ’', 'ØªØµØºÙŠØ± Ø§Ù„ØµÙˆØ±Ø©', '', () => changeZoom(zoom / 1.2));
-  addTool('+', 'ØªÙƒØ¨ÙŠØ± Ø§Ù„ØµÙˆØ±Ø©', '', () => changeZoom(zoom * 1.2));
-  addTool('100%', 'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„ØµÙˆØ±Ø© Ø¥Ù„Ù‰ Ø§Ù„Ø­Ø¬Ù… Ø§Ù„Ø£ØµÙ„ÙŠ', '', resetZoom);
+  addTool('−', 'تصغير الصورة', '', () => changeZoom(zoom / 1.2));
+  addTool('+', 'تكبير الصورة', '', () => changeZoom(zoom * 1.2));
+  addTool('100%', 'الحجم الأصلي للصورة', '', resetZoom);
 
   const preview = document.createElement('div');
   preview.id = 'imagePrintPreview';
@@ -74,21 +74,21 @@
   preview.innerHTML = `
     <section class="ipp-panel" dir="rtl">
       <header class="ipp-header">
-        <div><h2>ðŸ–¨ï¸ Ù…Ø¹Ø§ÙŠÙ†Ø© Ø·Ø¨Ø§Ø¹Ø© Ø§Ù„ØµÙˆØ±Ø© ÙˆØ§Ù„ØªØ±Ø¬Ù…Ø©</h2><p>Ø³ØªØ¸Ù‡Ø± ÙÙŠ Ø§Ù„ÙˆØ±Ù‚Ø© Ø§Ù„ØµÙˆØ±Ø© ÙˆØ§Ù„Ù…ØµØ·Ù„Ø­ ÙˆØªØ±Ø¬Ù…ØªÙ‡ ÙÙ‚Ø·ØŒ Ø¯ÙˆÙ† Ù‡ÙŠØ¯Ø± Ø£Ùˆ ÙÙˆØªØ± Ø§Ù„Ù…ÙˆÙ‚Ø¹.</p></div>
-        <button type="button" class="ipp-close" data-ipp-close aria-label="Ø¥ØºÙ„Ø§Ù‚">Ã—</button>
+        <div><h2>🖨️ معاينة طباعة الصورة</h2><p>ستتم طباعة الصورة واسم المصطلح وترجمته فقط، بدون عناصر الموقع.</p></div>
+        <button type="button" class="ipp-close" data-ipp-close aria-label="إغلاق">×</button>
       </header>
       <div class="ipp-layout">
         <aside class="ipp-controls">
-          <div class="ipp-control"><label for="ippPaper">Ø­Ø¬Ù… Ø§Ù„ÙˆØ±Ù‚</label><select id="ippPaper"><option value="A4">A4</option><option value="A5">A5</option></select></div>
-          <div class="ipp-control"><label for="ippOrientation">Ø§ØªØ¬Ø§Ù‡ Ø§Ù„ØµÙØ­Ø©</label><select id="ippOrientation"><option value="portrait">Ø±Ø£Ø³ÙŠ (Portrait)</option><option value="landscape">Ø£ÙÙ‚ÙŠ (Landscape)</option></select></div>
-          <div class="ipp-control"><label for="ippImageSize">Ø­Ø¬Ù… Ø§Ù„ØµÙˆØ±Ø© <output id="ippImageOut">90%</output></label><input id="ippImageSize" type="range" min="40" max="100" step="5" value="90"></div>
-          <div class="ipp-control"><label for="ippTextSize">Ø­Ø¬Ù… Ø§Ù„ØªØ±Ø¬Ù…Ø© <output id="ippTextOut">20 px</output></label><input id="ippTextSize" type="range" min="14" max="32" step="1" value="20"></div>
-          <div class="ipp-control"><label for="ippMargin">Ù‡ÙˆØ§Ù…Ø´ Ø§Ù„ÙˆØ±Ù‚Ø© <output id="ippMarginOut">10 mm</output></label><input id="ippMargin" type="range" min="5" max="20" step="1" value="10"></div>
-          <p class="ipp-hint">ÙÙŠ Ù†Ø§ÙØ°Ø© Ø§Ù„Ø·Ø¨Ø§Ø¹Ø© Ø§Ø®ØªØ± Â«Ù…Ù„Ø§Ø¡Ù…Ø© Ø¥Ù„Ù‰ Ø§Ù„ØµÙØ­Ø©Â»ØŒ ÙˆØ£Ù„ØºÙ Headers and footers Ù„Ù…Ù†Ø¹ Ø·Ø¨Ø§Ø¹Ø© Ø±Ø§Ø¨Ø· Ø§Ù„Ù…ÙˆÙ‚Ø¹ ÙˆØ§Ù„ØªØ§Ø±ÙŠØ®.</p>
+          <div class="ipp-control"><label for="ippPaper">حجم الورق</label><select id="ippPaper"><option value="A4">A4</option><option value="A5">A5</option></select></div>
+          <div class="ipp-control"><label for="ippOrientation">اتجاه الورقة</label><select id="ippOrientation"><option value="portrait">رأسي</option><option value="landscape">أفقي</option></select></div>
+          <div class="ipp-control"><label for="ippImageSize">حجم الصورة <output id="ippImageOut">90%</output></label><input id="ippImageSize" type="range" min="40" max="100" step="5" value="90"></div>
+          <div class="ipp-control"><label for="ippTextSize">حجم خط الترجمة <output id="ippTextOut">20 px</output></label><input id="ippTextSize" type="range" min="14" max="32" step="1" value="20"></div>
+          <div class="ipp-control"><label for="ippMargin">هوامش الورقة <output id="ippMarginOut">10 mm</output></label><input id="ippMargin" type="range" min="5" max="20" step="1" value="10"></div>
+          <p class="ipp-hint">في نافذة الطباعة اختر «ملاءمة للصفحة»، وألغِ «الرؤوس والتذييلات» لمنع طباعة رابط الموقع والتاريخ.</p>
         </aside>
-        <div class="ipp-preview-stage"><article class="ipp-sheet" id="ippSheet"><img id="ippImage" alt="ØµÙˆØ±Ø© Ø§Ù„Ù…ØµØ·Ù„Ø­"><h3 class="ipp-term" id="ippTerm"></h3><p class="ipp-translation" id="ippTranslation" lang="ar" dir="rtl"></p></article></div>
+        <div class="ipp-preview-stage"><article class="ipp-sheet" id="ippSheet"><img id="ippImage" alt="صورة المصطلح"><h3 class="ipp-term" id="ippTerm"></h3><p class="ipp-translation" id="ippTranslation" lang="ar" dir="rtl"></p></article></div>
       </div>
-      <footer class="ipp-actions"><button type="button" class="ipp-action" data-ipp-close>Ø¥ØºÙ„Ø§Ù‚</button><button type="button" class="ipp-action primary" id="ippDoPrint">ðŸ–¨ï¸ Ø·Ø¨Ø§Ø¹Ø© Ø§Ù„Ø¢Ù†</button></footer>
+      <footer class="ipp-actions"><button type="button" class="ipp-action" data-ipp-close>إغلاق</button><button type="button" class="ipp-action primary" id="ippDoPrint">🖨️ طباعة الآن</button></footer>
     </section>`;
   document.body.appendChild(preview);
 
@@ -152,7 +152,7 @@
     previewImage.src = source;
     previewImage.alt = word.en || '';
     termNode.textContent = word.en || '';
-    translationNode.textContent = word.ar || 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªØ±Ø¬Ù…Ø© Ù…Ø­ÙÙˆØ¸Ø© Ù„Ù‡Ø°Ø§ Ø§Ù„Ù…ØµØ·Ù„Ø­.';
+    translationNode.textContent = word.ar || 'لا توجد ترجمة محفوظة لهذا المصطلح.';
     preview.classList.add('open');
     const closeButton = preview.querySelector('[data-ipp-close]');
     if (closeButton) closeButton.focus();
@@ -164,7 +164,7 @@
     document.body.classList.remove('ipp-printing');
   }
 
-  const printButton = addTool('ðŸ–¨ï¸ Ø·Ø¨Ø§Ø¹Ø©', 'Ù…Ø¹Ø§ÙŠÙ†Ø© ÙˆØ·Ø¨Ø§Ø¹Ø© Ø§Ù„ØµÙˆØ±Ø© Ù…Ø¹ Ø§Ù„ØªØ±Ø¬Ù…Ø©', 'print', openPrintPreview);
+  const printButton = addTool('🖨️ طباعة الصورة', 'فتح إعدادات ومعاينة الطباعة', 'print', openPrintPreview);
   panel.appendChild(toolbar);
 
   image.addEventListener('wheel', (event) => {
