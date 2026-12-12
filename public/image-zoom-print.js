@@ -33,8 +33,8 @@
     button.type = 'button';
     button.id = 'printAllWordsBtn';
     button.className = 'btn catalog-print-launch';
-    button.textContent = 'ðŸ–¨ï¸ Ø·Ø¨Ø§Ø¹Ø© ÙƒÙ„ Ø§Ù„ÙƒÙ„Ù…Ø§Øª ÙˆØ§Ù„ØµÙˆØ±';
-    button.title = 'Ù…Ø¹Ø§ÙŠÙ†Ø© ÙˆØ·Ø¨Ø§Ø¹Ø© Ø¬Ù…ÙŠØ¹ ÙƒÙ„Ù…Ø§Øª Ø§Ù„Ù…ÙˆÙ‚Ø¹ ÙˆØµÙˆØ±Ù‡Ø§ ÙˆØªØ±Ø¬Ù…Ø§ØªÙ‡Ø§';
+    button.textContent = '🖨️ طباعة كل الكلمات والصور';
+    button.title = 'معاينة وطباعة جميع كلمات الموقع وصورها وترجماتها';
     const exportButton = document.getElementById('exportBtn');
     if (exportButton && exportButton.parentElement === controls) exportButton.insertAdjacentElement('afterend', button);
     else controls.appendChild(button);
@@ -48,24 +48,24 @@
     overlay.innerHTML = `
       <section class="wcp-panel" dir="rtl">
         <header class="wcp-header">
-          <div><h2 id="wcpTitle">Ù…Ø¹Ø§ÙŠÙ†Ø© Ø·Ø¨Ø§Ø¹Ø© Ø¬Ù…ÙŠØ¹ Ø§Ù„ÙƒÙ„Ù…Ø§Øª ÙˆØ§Ù„ØµÙˆØ±</h2><p>Ø³ÙŠØªÙ… ØªØ¶Ù…ÙŠÙ† ÙƒÙ„ ÙƒÙ„Ù…Ø§Øª Ø§Ù„Ù…ÙˆÙ‚Ø¹ Ù…Ù† Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§ØªØŒ ÙÙŠ Ø¬Ù…ÙŠØ¹ Ø§Ù„ØªØµÙ†ÙŠÙØ§ØªØŒ ÙˆÙ„ÙŠØ³ Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø¨Ø­Ø« Ø§Ù„Ø­Ø§Ù„ÙŠØ© ÙÙ‚Ø·.</p></div>
-          <button type="button" class="wcp-close" data-wcp-close aria-label="Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ù…Ø¹Ø§ÙŠÙ†Ø©">Ã—</button>
+          <div><h2 id="wcpTitle">معاينة طباعة جميع الكلمات والصور</h2><p>سيتم تضمين كل كلمات الموقع من قاعدة البيانات، في جميع التصنيفات، وليس نتائج البحث الحالية فقط.</p></div>
+          <button type="button" class="wcp-close" data-wcp-close aria-label="إغلاق المعاينة">×</button>
         </header>
         <div class="wcp-layout">
           <aside class="wcp-controls">
-            <div class="wcp-control"><label for="wcpPaper">Ø­Ø¬Ù… Ø§Ù„ÙˆØ±Ù‚</label><select id="wcpPaper"><option value="A4">A4</option><option value="A5">A5</option></select></div>
-            <div class="wcp-control"><label for="wcpOrientation">Ø§ØªØ¬Ø§Ù‡ Ø§Ù„ÙˆØ±Ù‚Ø©</label><select id="wcpOrientation"><option value="portrait">Ø±Ø£Ø³ÙŠ</option><option value="landscape">Ø£ÙÙ‚ÙŠ</option></select></div>
-            <div class="wcp-control"><label for="wcpColumns">Ø¹Ø¯Ø¯ Ø§Ù„Ø£Ø¹Ù…Ø¯Ø©</label><select id="wcpColumns"><option value="1">Ø¹Ù…ÙˆØ¯ ÙˆØ§Ø­Ø¯</option><option value="2" selected>Ø¹Ù…ÙˆØ¯Ø§Ù†</option><option value="3">Ø«Ù„Ø§Ø«Ø© Ø£Ø¹Ù…Ø¯Ø©</option></select></div>
-            <div class="wcp-control"><label for="wcpImageHeight">Ø§Ø±ØªÙØ§Ø¹ Ø§Ù„ØµÙˆØ±Ø© <output id="wcpImageHeightOut">105 px</output></label><input id="wcpImageHeight" type="range" min="65" max="190" step="5" value="105"></div>
-            <div class="wcp-control"><label for="wcpTextSize">Ø­Ø¬Ù… Ø®Ø· Ø§Ù„ÙƒÙ„Ù…Ø§Øª <output id="wcpTextSizeOut">16 px</output></label><input id="wcpTextSize" type="range" min="12" max="24" step="1" value="16"></div>
-            <div class="wcp-control"><label for="wcpMargin">Ù‡ÙˆØ§Ù…Ø´ Ø§Ù„ÙˆØ±Ù‚Ø© <output id="wcpMarginOut">10 mm</output></label><input id="wcpMargin" type="range" min="5" max="20" step="1" value="10"></div>
-            <p class="wcp-count" id="wcpCount">Ø¹Ø¯Ø¯ Ø§Ù„ÙƒÙ„Ù…Ø§Øª: â€”</p>
-            <p class="wcp-status" id="wcpStatus" aria-live="polite">Ø§Ø¶ØºØ· Ø¹Ù„Ù‰ Ø²Ø± Ø§Ù„Ù…Ø¹Ø§ÙŠÙ†Ø© Ù„ØªØ¬Ù‡ÙŠØ² Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„ÙƒÙ„Ù…Ø§Øª ÙˆØ§Ù„ØµÙˆØ±.</p>
-            <p class="wcp-hint">ØªØ¸Ù‡Ø± Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ© ÙˆØªØ±Ø¬Ù…ØªÙ‡Ø§ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© ÙˆØ§Ù„ØµÙˆØ±Ø© Ø§Ù„Ù…ØªØ§Ø­Ø© ÙˆØ§Ù„ØªØµÙ†ÙŠÙ. Ø§Ù„ÙƒÙ„Ù…Ø§Øª Ø§Ù„ØªÙŠ Ù„ÙŠØ³ Ù„Ù‡Ø§ ØµÙˆØ±Ø© Ù…Ø­ÙÙˆØ¸Ø© Ø³ØªØ¸Ù‡Ø± Ù…Ø¹ Ø¹Ù„Ø§Ù…Ø© ØªÙˆØ¶ÙŠØ­ÙŠØ©.</p>
+            <div class="wcp-control"><label for="wcpPaper">حجم الورق</label><select id="wcpPaper"><option value="A4">A4</option><option value="A5">A5</option></select></div>
+            <div class="wcp-control"><label for="wcpOrientation">اتجاه الورقة</label><select id="wcpOrientation"><option value="portrait">رأسي</option><option value="landscape">أفقي</option></select></div>
+            <div class="wcp-control"><label for="wcpColumns">عدد الأعمدة</label><select id="wcpColumns"><option value="1">عمود واحد</option><option value="2" selected>عمودان</option><option value="3">ثلاثة أعمدة</option></select></div>
+            <div class="wcp-control"><label for="wcpImageHeight">ارتفاع الصورة <output id="wcpImageHeightOut">105 px</output></label><input id="wcpImageHeight" type="range" min="65" max="190" step="5" value="105"></div>
+            <div class="wcp-control"><label for="wcpTextSize">حجم خط الكلمات <output id="wcpTextSizeOut">16 px</output></label><input id="wcpTextSize" type="range" min="12" max="24" step="1" value="16"></div>
+            <div class="wcp-control"><label for="wcpMargin">هوامش الورقة <output id="wcpMarginOut">10 mm</output></label><input id="wcpMargin" type="range" min="5" max="20" step="1" value="10"></div>
+            <p class="wcp-count" id="wcpCount">عدد الكلمات: —</p>
+            <p class="wcp-status" id="wcpStatus" aria-live="polite">اضغط على زر المعاينة لتجهيز قائمة الكلمات والصور.</p>
+            <p class="wcp-hint">تظهر الكلمة الإنجليزية وترجمتها العربية والصورة المتاحة والتصنيف. الكلمات التي ليس لها صورة محفوظة ستظهر مع علامة توضيحية.</p>
           </aside>
           <div class="wcp-preview-stage" id="wcpPreviewStage"><div class="wcp-sheet" id="wcpSheet"><div class="wcp-grid" id="wcpGrid"></div></div></div>
         </div>
-        <footer class="wcp-actions"><button type="button" class="wcp-action" data-wcp-close>Ø¥ØºÙ„Ø§Ù‚</button><button type="button" class="wcp-action primary" id="wcpPrintNow" disabled>ðŸ–¨ï¸ Ø·Ø¨Ø§Ø¹Ø© Ø¬Ù…ÙŠØ¹ Ø§Ù„ÙƒÙ„Ù…Ø§Øª</button></footer>
+        <footer class="wcp-actions"><button type="button" class="wcp-action" data-wcp-close>إغلاق</button><button type="button" class="wcp-action primary" id="wcpPrintNow" disabled>🖨️ طباعة جميع الكلمات</button></footer>
       </section>`;
     document.body.appendChild(overlay);
 
@@ -103,14 +103,14 @@
       const card = document.createElement('article'); card.className = 'wcp-word-card';
       const photo = document.createElement('div'); photo.className = 'wcp-photo';
       if (source) {
-        const img = document.createElement('img'); img.src = source; img.alt = `ØµÙˆØ±Ø© ${word.en || ''}`; img.loading = 'eager'; img.decoding = 'async'; photo.appendChild(img);
+        const img = document.createElement('img'); img.src = source; img.alt = `صورة ${word.en || ''}`; img.loading = 'eager'; img.decoding = 'async'; photo.appendChild(img);
       } else {
-        const noImage = document.createElement('span'); noImage.className = 'wcp-no-image'; noImage.textContent = 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØµÙˆØ±Ø© Ù…Ø­ÙÙˆØ¸Ø© Ù„Ù‡Ø°Ù‡ Ø§Ù„ÙƒÙ„Ù…Ø©'; photo.appendChild(noImage);
+        const noImage = document.createElement('span'); noImage.className = 'wcp-no-image'; noImage.textContent = 'لا توجد صورة محفوظة لهذه الكلمة'; photo.appendChild(noImage);
       }
       const details = document.createElement('div'); details.className = 'wcp-word-details';
       const english = document.createElement('h3'); english.className = 'wcp-english'; english.lang = 'en'; english.dir = 'ltr'; english.textContent = word.en || '';
-      const arabic = document.createElement('p'); arabic.className = 'wcp-arabic'; arabic.lang = 'ar'; arabic.dir = 'rtl'; arabic.textContent = word.ar || 'Ù„Ø§ ØªÙˆØ¬Ø¯ ØªØ±Ø¬Ù…Ø© Ù…Ø­ÙÙˆØ¸Ø©';
-      const category = document.createElement('small'); category.className = 'wcp-category'; category.textContent = word.cat || 'Ø¹Ø§Ù…';
+      const arabic = document.createElement('p'); arabic.className = 'wcp-arabic'; arabic.lang = 'ar'; arabic.dir = 'rtl'; arabic.textContent = word.ar || 'لا توجد ترجمة محفوظة';
+      const category = document.createElement('small'); category.className = 'wcp-category'; category.textContent = word.cat || 'عام';
       details.append(english, arabic, category); card.append(photo, details); return card;
     }
 
@@ -120,19 +120,19 @@
         const byCategory = String(a.cat || '').localeCompare(String(b.cat || ''), 'ar');
         return byCategory || String(a.en || '').localeCompare(String(b.en || ''), 'en');
       });
-      grid.replaceChildren(); printNow.disabled = true; count.textContent = `Ø¹Ø¯Ø¯ Ø§Ù„ÙƒÙ„Ù…Ø§Øª: ${list.length}`;
-      if (!list.length) { status.textContent = 'Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ ÙƒÙ„Ù…Ø§Øª. ØªØ£ÙƒØ¯ Ù…Ù† Ø§ÙƒØªÙ…Ø§Ù„ ØªØ­Ù…ÙŠÙ„ Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø«Ù… Ø£Ø¹Ø¯ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©.'; return; }
-      status.textContent = 'Ø¬Ø§Ø±ÙŠ ØªØ¬Ù‡ÙŠØ² Ø§Ù„ÙƒÙ„Ù…Ø§Øª ÙˆØ§Ù„ØµÙˆØ± Ù…Ù† Ø§Ù„Ù…ÙˆÙ‚Ø¹...';
+      grid.replaceChildren(); printNow.disabled = true; count.textContent = `عدد الكلمات: ${list.length}`;
+      if (!list.length) { status.textContent = 'لم يتم العثور على كلمات. تأكد من اكتمال تحميل قاعدة البيانات ثم أعد المحاولة.'; return; }
+      status.textContent = 'جاري تجهيز الكلمات والصور من الموقع...';
       for (let start = 0; start < list.length; start += 4) {
         if (token !== buildToken) return;
         const batch = list.slice(start, start + 4);
         const results = await Promise.all(batch.map(async (word) => ({ word, source: await imageForWord(word) })));
         if (token !== buildToken) return;
         results.forEach(({ word, source }) => grid.appendChild(createWordCard(word, source)));
-        status.textContent = `ØªÙ… ØªØ¬Ù‡ÙŠØ² ${Math.min(start + batch.length, list.length)} Ù…Ù† ${list.length} ÙƒÙ„Ù…Ø©...`;
+        status.textContent = `تم تجهيز ${Math.min(start + batch.length, list.length)} من ${list.length} كلمة...`;
       }
       if (token !== buildToken) return;
-      status.textContent = 'Ø§ÙƒØªÙ…Ù„Øª Ø§Ù„Ù…Ø¹Ø§ÙŠÙ†Ø©. ÙŠÙ…ÙƒÙ†Ùƒ ØªØºÙŠÙŠØ± Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„ÙˆØ±Ù‚ Ø«Ù… Ø§Ù„Ø·Ø¨Ø§Ø¹Ø©.';
+      status.textContent = 'اكتملت المعاينة. يمكنك تغيير إعدادات الورق ثم الطباعة.';
       printNow.disabled = false; updateSettings();
     }
 
@@ -147,7 +147,7 @@
     overlay.addEventListener('click', (event) => { if (event.target === overlay) closeCatalogPreview(); });
     [paper, orientation, columns, imageHeight, textSize, margin].forEach((control) => { control.addEventListener('input', updateSettings); control.addEventListener('change', updateSettings); });
     printNow.addEventListener('click', async () => {
-      updateSettings(); status.textContent = 'Ø¬Ø§Ø±ÙŠ ØªØ¬Ù‡ÙŠØ² Ø§Ù„ØµÙˆØ± Ù‚Ø¨Ù„ ÙØªØ­ Ù†Ø§ÙØ°Ø© Ø§Ù„Ø·Ø¨Ø§Ø¹Ø©...';
+      updateSettings(); status.textContent = 'جاري تجهيز الصور قبل فتح نافذة الطباعة...';
       const images = Array.from(grid.querySelectorAll('img'));
       await Promise.all(images.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
         const finish = () => resolve(); img.addEventListener('load', finish, { once: true }); img.addEventListener('error', finish, { once: true }); setTimeout(finish, 7000);
@@ -167,14 +167,14 @@
     function applyZoom() { image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`; image.style.cursor = zoom > 1 ? (dragPointer ? 'grabbing' : 'grab') : 'default'; }
     function resetZoom() { zoom = 1; panX = 0; panY = 0; dragPointer = null; image.classList.remove('is-panning'); applyZoom(); }
     function changeZoom(nextZoom) { zoom = clamp(nextZoom, 1, 5); if (zoom === 1) { panX = 0; panY = 0; } applyZoom(); }
-    const toolbar = document.createElement('div'); toolbar.className = 'img-lightbox-toolbar'; toolbar.setAttribute('aria-label', 'Ø£Ø¯ÙˆØ§Øª ØªÙƒØ¨ÙŠØ± Ø§Ù„ØµÙˆØ±Ø©');
+    const toolbar = document.createElement('div'); toolbar.className = 'img-lightbox-toolbar'; toolbar.setAttribute('aria-label', 'أدوات تكبير الصورة');
     function addTool(label, title, callback) {
       const control = document.createElement('button'); control.type = 'button'; control.className = 'img-lightbox-tool'; control.textContent = label; control.title = title; control.setAttribute('aria-label', title);
       control.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); callback(); }); control.addEventListener('keydown', (event) => event.stopPropagation()); toolbar.appendChild(control);
     }
-    addTool('âˆ’ ØªØµØºÙŠØ±', 'ØªØµØºÙŠØ± Ø§Ù„ØµÙˆØ±Ø©', () => changeZoom(zoom / 1.2));
-    addTool('+ ØªÙƒØ¨ÙŠØ±', 'ØªÙƒØ¨ÙŠØ± Ø§Ù„ØµÙˆØ±Ø©', () => changeZoom(zoom * 1.2));
-    addTool('Ø§Ù„Ø­Ø¬Ù… Ø§Ù„Ø£ØµÙ„ÙŠ', 'Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„ØµÙˆØ±Ø© Ø¥Ù„Ù‰ Ø­Ø¬Ù…Ù‡Ø§ Ø§Ù„Ø£ØµÙ„ÙŠ', resetZoom); panel.appendChild(toolbar);
+    addTool('− تصغير', 'تصغير الصورة', () => changeZoom(zoom / 1.2));
+    addTool('+ تكبير', 'تكبير الصورة', () => changeZoom(zoom * 1.2));
+    addTool('الحجم الأصلي', 'إعادة الصورة إلى حجمها الأصلي', resetZoom); panel.appendChild(toolbar);
     image.addEventListener('wheel', (event) => { if (!lightbox.classList.contains('open')) return; event.preventDefault(); changeZoom(zoom * (event.deltaY < 0 ? 1.12 : 1 / 1.12)); }, { passive: false });
     image.addEventListener('pointerdown', (event) => {
       if (zoom <= 1 || event.button !== 0) return; dragPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, panX, panY }; image.setPointerCapture(event.pointerId); image.classList.add('is-panning'); applyZoom();
